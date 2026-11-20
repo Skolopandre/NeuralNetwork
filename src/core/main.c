@@ -11,7 +11,6 @@
 
 
 #define FILE_WEIGHT "C:/Users/limer/CLionProjects/NeuralNetwork/data/weights.txt"
-#define SAMPLE_COUNT 100
 
 #define SAMPLE_COUNT 12000
 
@@ -462,9 +461,9 @@ void reservoirTest() {
         builder,
         RESERVOIR_SIZE,
         TANH,
-        0.6f,
-        0.2f,
-        0.9f
+        0.45f,
+        0.3f,
+        0.0f
     );
 
     builder_add_dense(builder, 1, LRELU);
