@@ -12,97 +12,6 @@
 
 #define FILE_WEIGHT "C:/Users/limer/CLionProjects/NeuralNetwork/data/weights.txt"
 
-#define SAMPLE_COUNT 12000
-
-#define WASHOUT_SIZE 2000
-#define TRAIN_SIZE   8000
-#define TEST_SIZE    2000
-
-#define TRAIN_START  WASHOUT_SIZE
-#define TEST_START   (TRAIN_START + TRAIN_SIZE)
-
-#define RESERVOIR_SIZE 500
-
-static void run_mackey_glass_test(Network_t NN, const float *series)
-{
-    if (!NN || !series) {
-        return;
-    }
-
-    printf("Starting Mackey-Glass experiment...\n");
-
-    /*
-     * 1. Reset reservoir state.
-     */
-    network_reset_reservoir(NN);
-
-    /*
-     * 2. Washout.
-     */
-    printf("Washout...\n");
-
-    for (size_t i = 0; i < WASHOUT_SIZE; ++i) {
-        forward_propagation(NN, &series[i]);
-    }
-
-    /*
-     * 3. Training.
-     */
-    printf("Training...\n");
-
-    for (size_t i = TRAIN_START; i < TEST_START; ++i) {
-
-        float input = series[i];
-        float target = series[i + 1];
-
-        train(NN, &input, &target);
-
-        if ((i - TRAIN_START + 1) % 1000 == 0) {
-            printf("Training: %zu / %d\n",
-                   i - TRAIN_START + 1,
-                   TRAIN_SIZE);
-        }
-    }
-
-    /*
-     * 4. Testing.
-     */
-    printf("Testing...\n");
-
-    float squared_error = 0.0f;
-
-    for (size_t i = TEST_START; i < SAMPLE_COUNT - 1; ++i) {
-
-        float input = series[i];
-        float target = series[i + 1];
-
-        forward_propagation(NN, &input);
-
-        const float *output =
-            layer_get_values(network_get_layer(NN,network_get_num_layers(NN)-1));
-
-        if (!output) {
-            fprintf(stderr, "Invalid network output.\n");
-            return;
-        }
-
-        float prediction = output[0];
-        float error = prediction - target;
-
-        squared_error += error * error;
-
-        if ((i - TEST_START) % 200 == 0) {
-            printf("Target: %.6f | Prediction: %.6f\n",
-                   target,
-                   prediction);
-        }
-    }
-
-    const float rmse = sqrtf(squared_error / TEST_SIZE);
-
-    printf("\nExperiment completed.\n");
-    printf("RMSE: %.8f\n", rmse);
-}
 
 static bool mackey_glass_generate(
     float *output,
@@ -381,7 +290,7 @@ void MNIST(char* data_file, char* label_file,char* test_data_file, char* test_la
         60000,
         28*28,
         10,
-        0.0003,
+        0.0001,
         20,
         controller);
     time_t train_end = clock();
@@ -435,7 +344,7 @@ void MNIST(char* data_file, char* label_file,char* test_data_file, char* test_la
 }
 
 void reservoirTest() {
-    float *series = malloc(SAMPLE_COUNT * sizeof(float));
+    float *series = malloc(12000 * sizeof(float));
 
     if (!series) {
         return ;
@@ -443,7 +352,7 @@ void reservoirTest() {
 
     if (!mackey_glass_generate(
             series,
-            SAMPLE_COUNT,
+            12000,
             0.1,
             0.2,
             0.1,
@@ -456,18 +365,15 @@ void reservoirTest() {
             }
 
     network_builder_t builder = builder_init(1);
-
     builder_add_reservoir(
         builder,
-        RESERVOIR_SIZE,
+        500,
+        1,
         TANH,
-        0.45f,
-        0.3f,
-        0.0f
-    );
-
+        0.1f,
+        0.6f,
+        0.01f);
     builder_add_dense(builder, 1, LRELU);
-
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {
@@ -475,7 +381,41 @@ void reservoirTest() {
         return ;
     }
 
-    run_mackey_glass_test(NN, series);
+    TrainingController_t controller = create_training_controller(
+        50,
+        0.0008f,
+        50,
+        0.0003f
+    );
+
+    int epochs = train_sequence_to_minimal_error(
+        NN,
+        series,
+        12001,
+        200,   // washout
+        9800,   // train_size : nombre de couples
+        2000,   // validation_size
+        0.0003f,
+        1,
+        controller
+    );
+    printf("Nombre d'epoch pour entrainement: %d\n",epochs);
+
+    printf("Testing...\n");
+
+    //washout
+    for (size_t i = 0; i < 2000 ; ++i) {
+        float input = series[i];
+        forward_propagation(NN, &input);
+    }
+
+    //branchement de l'output sur l'input et forward
+    float* input = layer_get_values(network_get_layer(NN,2));
+    for(size_t i=0;i<10000;i++) {
+        printf("target : %f - predict : %f\n",series[i+2000],input[0]);
+        predict_full(NN,input,input);
+    }
+
 
     free_network(NN);
     free(series);

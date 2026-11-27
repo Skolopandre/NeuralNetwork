@@ -20,6 +20,7 @@ void builder_destroy(network_builder_t builder);
 void builder_add_dense(network_builder_t builder,size_t size,ActivationFunction act);
 void builder_add_reservoir(network_builder_t builder,
     size_t size,
+    size_t readout_size,
     ActivationFunction act,
     float leak_rate,
     float average_density,

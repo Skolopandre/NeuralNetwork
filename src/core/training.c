@@ -4,6 +4,7 @@
 #include <float.h>
 #include "Training.h"
 #include "layer.h"
+#include <math.h>
 
 typedef struct TrainingController {
     float *history;               // Historique des losses
@@ -24,10 +25,12 @@ static void print_context(int context) {
     switch (context) {
         case 1:
             printf("Target loss achieved\n");
-        return;
+            return;
         case 2:
             printf("Patience achieved\n");
-        return;
+            return;
+        default :
+            return;
     }
 }
 
@@ -147,7 +150,7 @@ int train_to_minimal_error(
     set_learning_rate(network_get_optimizer(network),learning_rate);
     printf("Début de l'entrainement\n");
 
-    for (size_t epoch = 0; epoch < max_epoch; epoch++) {
+    for (int epoch = 0; epoch < max_epoch; epoch++) {
         float epoch_loss = 0.0f;
 
         for (int sample = 0; sample < dataset_size; sample++) {
@@ -156,7 +159,7 @@ int train_to_minimal_error(
             train(network, input, target);
             epoch_loss += mse_loss(network, target);
         }
-        epoch_loss /= dataset_size;
+        epoch_loss /= (float)dataset_size;
         training_controller_update(controller, epoch_loss);
 
         printf("Epoch %d terminé - Erreur : %f\n", epoch + 1, epoch_loss);
@@ -329,31 +332,72 @@ void train_batch(
     }
 }
 
-#define WASHOUT_SIZE  2000
-#define TRAIN_SIZE    8000
-#define TEST_SIZE     2000
 
-#define TRAIN_START   WASHOUT_SIZE
-#define TEST_START    (TRAIN_START + TRAIN_SIZE)
-void train_mackey_glass(
+int train_sequence_to_minimal_error(
     Network_t NN,
     const float *series,
-    size_t sample_count
-) {
-    if (!NN || !series || sample_count <= TEST_START + 1) {
-        return;
+    size_t series_size,
+    size_t washout,
+    size_t train_size,
+    size_t validation_size,
+    float learning_rate,
+    int max_epoch,
+    TrainingController_t controller)
+{
+    if (!NN || !series || !controller || max_epoch <= 0)
+        return -1;
+    if (washout + train_size + validation_size >= series_size)
+        return -1;
+
+    const size_t train_start = washout;
+    const size_t validation_start = train_start + train_size;
+    const size_t validation_end = validation_start + validation_size;
+
+    set_learning_rate(network_get_optimizer(NN),learning_rate);
+
+    // Réinitialisation du TrainingController.
+    training_controller_reset(controller);
+
+    int epoch;
+    for (epoch = 0; epoch < max_epoch; ++epoch) {
+
+        network_reset_reservoir(NN);
+
+        for (size_t i = 0; i < washout; ++i) {
+            forward_propagation(NN, &series[i]);
+        }
+
+        for (size_t i = train_start; i < validation_start; ++i) {
+            const float *input = &series[i];
+            const float *target = &series[i+1];
+
+            train(NN, input, target);
+        }
+
+        double validation_error = 0.0;
+        Layer_t output_layer = network_get_layer(NN,network_get_num_layers(NN) - 1);
+
+        for (size_t i = validation_start; i < validation_end; ++i) {
+            forward_propagation(NN, &series[i]);
+            const float *prediction = layer_get_values(output_layer);
+
+            if (!prediction){return -1;}
+
+            const double error = prediction[0] - series[i + 1];
+            validation_error += error * error;
+        }
+
+        const float validation_loss = (float)validation_error / (float)validation_size;
+
+        training_controller_update(controller, validation_loss);
+
+        printf("Epoch %d | Validation RMSE: %.6f\n",
+               epoch + 1, sqrtf(validation_loss));
+
+        if (training_controller_should_stop(controller)) {
+            break;
+        }
     }
 
-    // 1. Washout
-    for (size_t i = 0; i < WASHOUT_SIZE; ++i) {
-        forward_propagation(NN, &series[i]);
-    }
-
-    // 2. Training
-    for (size_t i = TRAIN_START; i < TEST_START; ++i) {
-        float input = series[i];
-        float target = series[i + 1];
-
-        train(NN, &input, &target);
-    }
+    return epoch ;
 }

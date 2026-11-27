@@ -57,21 +57,29 @@ typedef struct LayerDense {
     ActivationFunction activation;
 }LayerDense;
 
-typedef struct LayerReservoir{
+typedef struct LayerRecurrent LayerRecurrent ;
+struct LayerRecurrent{
     size_t neuron_count;
+    size_t readout_size;
 
     size_t *restrict connexion_start;
     size_t *restrict connexion;
 
     float *restrict weights;
     float *restrict input_weights;
+    float *restrict readout_weights;
+    float *restrict bias;
 
+    float *restrict readout;
     float *restrict state;
     float *restrict next_state;
 
+    void* ctx;
+    void (*free_ctx)(LayerRecurrent* recurrent);
+
     float leak_rate;
     ActivationFunction activation;
-} LayerReservoir;
+};
 
 typedef struct LayerFlatten {
     float* restrict values;
@@ -81,7 +89,7 @@ typedef struct LayerFlatten {
 /* Types of layer implementations */
 typedef enum {
     DENSE,
-    RESERVOIR,
+    RECURRENT,
     FLATTEN,
     CONV
 } LayerType;
@@ -111,9 +119,19 @@ void layer_backward(Layer_t layer,const float *output_gradient,float *input_grad
 
 void layer_update(Layer_t layer);
 
-Layer_t create_layer_from_type(LayerType type,size_t size,size_t input_size,ActivationFunction act,float leak_rate, float average_density,float spectral_radius,size_t* kernel_size);
+Layer_t create_layer_from_type(LayerType type,
+    size_t size,
+    size_t input_size,
+    size_t readout_size,
+    ActivationFunction act,
+    float leak_rate,
+    float average_density,
+    float spectral_radius,
+    size_t* kernel_size,
+    bool trainable
+);
 Layer_t layer_create_dense(size_t size,size_t input_size,ActivationFunction act);
-Layer_t layer_create_reservoir(size_t input,size_t neuron_count, float leak_rate,ActivationFunction activation,float average_density,float spectral_radius);
+Layer_t layer_create_recurrent(size_t input,size_t neuron_count,size_t readout_size, float leak_rate,ActivationFunction activation,float average_density,float spectral_radius,bool trainable);
 Layer_t layer_create_flatten(size_t size);
 Layer_t layer_create_conv(size_t size,size_t input_size,ActivationFunction act,size_t* kernel_size);
 

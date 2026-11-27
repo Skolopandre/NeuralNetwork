@@ -21,7 +21,7 @@ network_builder_t builder_init(size_t input_size) {
         return NULL;
     }
 
-    Layer_t layer = create_layer_from_type(FLATTEN,input_size,0,TANH,0,0,0,NULL);      //tanh comme placeholder
+    Layer_t layer = create_layer_from_type(FLATTEN,input_size,0,0,TANH,0,0,0,NULL,true);      //tanh comme placeholder
     if(!layer) {
         fprintf(stderr, "Failed to create layer from type\n");
         free(builder);
@@ -62,8 +62,8 @@ void builder_add_dense(network_builder_t builder,size_t size,ActivationFunction 
     }
 
     Layer_t prev = builder->layers[builder->size-1];
-    size_t input_size = prev->size;
-    Layer_t layer = create_layer_from_type(DENSE,size,input_size,act,0,0,0,NULL);
+    size_t input_size = prev->output_size;
+    Layer_t layer = create_layer_from_type(DENSE,size,input_size,0,act,0,0,0,NULL,true);
     if(!layer) {
         fprintf(stderr, "Failed to create layer from type\n");
         return;
@@ -74,6 +74,7 @@ void builder_add_dense(network_builder_t builder,size_t size,ActivationFunction 
 
 void builder_add_reservoir(network_builder_t builder,
     size_t size,
+    size_t readout_size,
     ActivationFunction act,
     float leak_rate,
     float average_density,
@@ -94,8 +95,8 @@ void builder_add_reservoir(network_builder_t builder,
     }
 
     Layer_t prev = builder->layers[builder->size-1];
-    size_t input_size = prev->size;
-    Layer_t layer = create_layer_from_type(RESERVOIR,size,input_size,act,leak_rate,average_density,spectral_radius,NULL);
+    size_t input_size = prev->output_size;
+    Layer_t layer = create_layer_from_type(RECURRENT,size,input_size,readout_size,act,leak_rate,average_density,spectral_radius,NULL,false);
     if(!layer) {
         fprintf(stderr, "Failed to create layer from type\n");
         return;
@@ -123,8 +124,8 @@ void builder_add_conv(network_builder_t builder,size_t size,ActivationFunction a
     }
 
     Layer_t prev = builder->layers[builder->size-1];
-    size_t input_size = prev->size;
-    Layer_t layer = create_layer_from_type(CONV,size,input_size,act,0,0,0,kernel_size);
+    size_t input_size = prev->output_size;
+    Layer_t layer = create_layer_from_type(CONV,size,input_size,0,act,0,0,0,kernel_size,true);
     if(!layer) {
         fprintf(stderr, "Failed to create layer from type\n");
         return;

@@ -188,6 +188,7 @@ void backpropagation(Network_t NN,const float* restrict input, const float *rest
         Layer_t current = NN->layers[l];
 
         if (!current->backward){return ;}
+
         layer_backward(current,gradient_out,gradient_in);
         float *tmp = gradient_out;
         gradient_out = gradient_in;
@@ -214,25 +215,24 @@ void backpropagation(Network_t NN,const float* restrict input, const float *rest
 
 void network_reset_reservoir(Network_t NN) {
     for(size_t i = 0; i < NN->num_layers; ++i) {
-        if (NN->layers[i]->type==RESERVOIR && NN->layers[i]->impl) {
-            LayerReservoir *reservoir = NN->layers[i]->impl;
+        if (NN->layers[i]->type==RECURRENT && NN->layers[i]->impl) {
+            LayerRecurrent *recurrent = NN->layers[i]->impl;
 
             memset(
-            reservoir->state,
+            recurrent->state,
             0,
-            reservoir->neuron_count * sizeof(float));
+            recurrent->neuron_count * sizeof(float));
 
             memset(
-            reservoir->next_state,
+            recurrent->next_state,
             0,
-            reservoir->neuron_count * sizeof(float));
+            recurrent->neuron_count * sizeof(float));
         }
     }
 }
 
 
-size_t predict(Network_t NN)
-{
+size_t predict(Network_t NN){
 
     const float *output =
         layer_get_values(NN->layers[NN->num_layers - 1]);

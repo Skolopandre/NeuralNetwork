@@ -22,7 +22,7 @@ add_executable(NeuralNetwork
         src/Dataloader/DataLoader.c
         src/layer/convolution.c
         src/layer/layer.c
-        src/layer/reservoir.c
+        src/layer/RNN.c
         src/layer/dense.c
         src/layer/flatten.c
         src/activationFunction/softplus.c

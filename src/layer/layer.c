@@ -1,16 +1,19 @@
 #include "layer.h"
 #include "activation.h"
 #include <stdio.h>
+#include <stdbool.h>
 
 
 Layer_t create_layer_from_type(LayerType type,
     size_t size,
     size_t input_size,
+    size_t readout_size,
     ActivationFunction act,
     float leak_rate,
     float average_density,
     float spectral_radius,
-    size_t* kernel_size
+    size_t* kernel_size,
+    bool trainable
 )          //on surcharge en paramètre. Ce ne sera de toute façon qu'appelé en interne par le builder
 {
     switch (type)
@@ -18,8 +21,8 @@ Layer_t create_layer_from_type(LayerType type,
     case DENSE:
         return layer_create_dense(size, input_size, act);
 
-    case RESERVOIR:
-        return layer_create_reservoir(input_size, size, leak_rate,act, average_density,spectral_radius);
+    case RECURRENT:
+        return layer_create_recurrent(input_size, size,readout_size, leak_rate,act, average_density,spectral_radius,trainable);
 
     case FLATTEN:
         return layer_create_flatten(size);
@@ -63,7 +66,7 @@ float* layer_get_deltas(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
             return dense->deltas;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
@@ -77,9 +80,9 @@ float* layer_get_values(Layer_t l) {
         case DENSE:
             LayerDense *dense = l->impl;
             return dense->values;
-        case RESERVOIR:
-            LayerReservoir *reservoir = l->impl;
-            return reservoir->state;
+        case RECURRENT:
+            LayerRecurrent *RECURRENT = l->impl;
+            return RECURRENT->state;
         case FLATTEN:
             LayerFlatten *flatten = l->impl;
             return flatten->values;
@@ -93,9 +96,9 @@ ActivationFunction layer_get_activation(Layer_t l) {
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->activation;
-        case RESERVOIR:
-            LayerReservoir *reservoir = l->impl;
-        return reservoir->activation;
+        case RECURRENT:
+            LayerRecurrent *RECURRENT = l->impl;
+        return RECURRENT->activation;
         case FLATTEN:
             LayerFlatten *flat = l->impl ;
             return flat->activation;
@@ -109,9 +112,9 @@ float* layer_get_weights(Layer_t l) {
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->weights;
-        case RESERVOIR:
-            LayerReservoir *reservoir = l->impl;
-        return reservoir->weights;
+        case RECURRENT:
+            LayerRecurrent *RECURRENT = l->impl;
+        return RECURRENT->weights;
         case FLATTEN:
             return NULL;
         case CONV:
@@ -124,7 +127,7 @@ float* layer_get_bias(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->bias;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
@@ -138,7 +141,7 @@ float* layer_get_moment(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->moment;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
@@ -152,7 +155,7 @@ float* layer_get_moment_bias(Layer_t l) {
             case DENSE:
                 LayerDense *dense = l->impl;
             return dense->moment_bias;
-            case RESERVOIR:
+            case RECURRENT:
                 return NULL;
             case FLATTEN:
                 return NULL;
@@ -167,7 +170,7 @@ float* layer_get_variance(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->variance;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
@@ -181,7 +184,7 @@ float* layer_get_variance_bias(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->variance_bias;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
@@ -195,7 +198,7 @@ size_t layer_get_weight_stride(Layer_t l){
         case DENSE:
             LayerDense *dense = l->impl;
         return dense->weight_stride;
-        case RESERVOIR:
+        case RECURRENT:
             return NULL;
         case FLATTEN:
             return NULL;
