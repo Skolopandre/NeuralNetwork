@@ -373,7 +373,6 @@ void reservoirTest() {
         0.1f,
         0.01f,
         0.01f);
-    builder_add_dense(builder,1,LRELU);
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {
@@ -391,7 +390,7 @@ void reservoirTest() {
     int epochs = train_sequence_to_minimal_error(
         NN,
         series,
-        12001,
+        12000,
         200,   // washout
         9800,   // train_size : nombre de couples
         2000,   // validation_size

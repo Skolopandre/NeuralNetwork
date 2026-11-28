@@ -466,6 +466,7 @@ static void recurrent_forward(Layer_t layer, const float *input)
         RNN_ctx* ctx = recurrent->ctx;
         if(recurrent_reserve_history(recurrent)){
             memcpy(&ctx->history_state[n*ctx->history_size],recurrent->state,n);
+            ctx->history_size++;
         }else{
             fprintf(stderr,"Echec dans l'allocation de memoire pour l'histoire du recurrent\n");
         }
@@ -486,7 +487,7 @@ static void recurrent_forward(Layer_t layer, const float *input)
         float acc = dot_product(input_weights,input,input_size);
         acc += dot_product(weights,recurrent->state,n);
 
-        recurrent->readout[j] = LRELU.activation(acc);
+        recurrent->readout[j] = acc;
     }
 
 #else
@@ -505,7 +506,7 @@ static void recurrent_forward(Layer_t layer, const float *input)
         for (size_t i = 0; i < n; ++i)
             acc += weights[i] * recurrent->state[i];
         }
-        recurrent->readout[o] = LRELU.activation(acc);
+        recurrent->readout[o] = acc;
     }
 
 #endif
@@ -551,7 +552,7 @@ static RNN_ctx* create_RNN(size_t n){
     ctx->history_state = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_pre_activation = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_gradient = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
-    if(!ctx->pre_activation || ctx->history_state || ctx->history_pre_activation || ctx->history_gradient){
+    if(!ctx->pre_activation || !ctx->history_state || !ctx->history_pre_activation || !ctx->history_gradient){
         aligned_free(ctx->pre_activation);
         aligned_free(ctx->history_state);
         aligned_free(ctx->history_pre_activation);
