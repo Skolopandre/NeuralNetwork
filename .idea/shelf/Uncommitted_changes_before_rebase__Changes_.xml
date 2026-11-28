@@ -1,0 +1,74 @@
+<changelist name="Uncommitted_changes_before_rebase_[Changes]" date="1795886368152" recycled="false" toDelete="true">
+  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/shelved.patch" />
+  <option name="DESCRIPTION" value="Uncommitted changes before rebase [Changes]" />
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/dense.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/dense.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/dense.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/Dataloader/Dataloader.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/Dataloader/Dataloader.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/Dataloader.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/optimizer/adamw.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/optimizer/adamw.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/adamw.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/main.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/.ninja_deps" />
+    <option name="AFTER_PATH" value="cmake-build-debug/.ninja_deps" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/.ninja_deps" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/training.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/training.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/training.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/RNN.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/convolution.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/convolution.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/convolution.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/layer.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/layer.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/layer.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/flatten.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/flatten.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/flatten.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/network_builder.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/network_builder.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/network_builder.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/bin/NeuralNetwork.exe" />
+    <option name="AFTER_PATH" value="cmake-build-debug/bin/NeuralNetwork.exe" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/NeuralNetwork.exe" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/optimizer/sgd.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/optimizer/sgd.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/sgd.c.obj" />
+  </binary>
+  <binary>
+    <option name="BEFORE_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/network.c.obj" />
+    <option name="AFTER_PATH" value="cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/network.c.obj" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_rebase_[Changes]/network.c.obj" />
+  </binary>
+</changelist>
