@@ -46,7 +46,6 @@ Layer_t layer_create_conv(size_t size,size_t input_size,ActivationFunction act,s
         return NULL;
     }
 
-    layer->size = size;
     layer->input_size = input_size;
     layer->output_size = size;
     conv->activation = act;

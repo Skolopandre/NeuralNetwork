@@ -260,7 +260,7 @@ void predict_full(Network_t NN, const float *input, float *output)
     forward_propagation(NN, input);
 
     Layer *out = NN->layers[NN->num_layers - 1];
-    memcpy(output, layer_get_values(out), out->size * sizeof(float));
+    memcpy(output, layer_get_values(out), out->output_size * sizeof(float));
 }
 
 void save_weights(Network_t NN, const char *filename)
@@ -275,7 +275,7 @@ void save_weights(Network_t NN, const char *filename)
         Layer_t cur = NN->layers[l];
         float* weights = layer_get_values(cur);
         float* bias = layer_get_bias(cur);
-        for (int out = 0; out < cur->size; out++){
+        for (int out = 0; out < cur->output_size; out++){
             for (int in = 0; in < cur->input_size; in++){
                 fprintf(f, "%f ", weights[out * cur->input_size + in]);
             }
@@ -299,7 +299,7 @@ void load_weights(Network_t NN, const char *filename)
         float* weights = layer_get_values(cur);
         float* bias = layer_get_bias(cur);
 
-        for (int out = 0; out < cur->size; out++){
+        for (int out = 0; out < cur->output_size; out++){
             for (int in = 0; in < cur->input_size; in++){
                 int idx = out * cur->input_size + in;
                 if (fscanf(f, "%f", &weights[idx]) != 1){
