@@ -111,7 +111,6 @@ Layer_t layer_create_dense(size_t size,size_t input_size,ActivationFunction act)
         return NULL;
     }
 
-    layer->size = size;
     layer->input_size = input_size;
     layer->output_size = size;
     dense->activation = act;

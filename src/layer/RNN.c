@@ -637,12 +637,10 @@ Layer_t layer_create_recurrent(size_t input_size,
     }
 
     recurrent->neuron_count = n;
-    recurrent->readout_size = readout_size;
     recurrent->leak_rate = leak_rate;
     recurrent->activation = activation;
     layer->type = RECURRENT;
     layer->impl = recurrent;
-    layer->size = n;
     layer->input_size = input_size;
     layer->output_size = readout_size;
     layer->trainable = trainable;

@@ -97,7 +97,6 @@ typedef enum {
 /* Generic layer interface */
 struct Layer {
     LayerType type;
-    size_t size;
     size_t input_size;
     size_t output_size;
 

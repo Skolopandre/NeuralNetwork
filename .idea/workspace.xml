@@ -31,18 +31,11 @@
   <component name="ChangeListManager">
     <list default="true" id="6f8eb293-d485-4774-8156-27101902f2dd" name="Changes" comment="Reservoir test MAJ">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/.cmake/api/v1/reply/index-2026-11-26T21-22-33-0270.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/training.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/training.c.obj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/clion-Debug-log.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/clion-Debug-log.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/Testing/Temporary/LastTest.log" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/Testing/Temporary/LastTest.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/bin/NeuralNetwork.exe" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/bin/NeuralNetwork.exe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/main.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/training.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/training.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/layer.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/layer.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/layer/RNN.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/RNN.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/dense.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/dense.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/flatten.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/flatten.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/layer.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/layer.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -162,7 +155,23 @@
       <option name="project" value="LOCAL" />
       <updated>1795183540289</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="Reservoir test MAJ">
+      <option name="closed" value="true" />
+      <created>1795896629699</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1795896629699</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Reservoir test MAJ">
+      <option name="closed" value="true" />
+      <created>1795896646972</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1795896646972</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -217,11 +226,6 @@
           <url>file://$PROJECT_DIR$/src/core/network_builder.c</url>
           <line>65</line>
           <option name="timeStamp" value="182" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/src/layer/RNN.c</url>
-          <line>493</line>
-          <option name="timeStamp" value="262" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

@@ -64,7 +64,6 @@ Layer_t layer_create_flatten(size_t size) {
         return NULL;
     }
 
-    layer->size = size;
     layer->input_size = size;
     layer->output_size = size;
 

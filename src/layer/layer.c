@@ -53,7 +53,7 @@ void layer_update(Layer_t layer) {
 }
 
 size_t layer_get_size(Layer_t l) {
-    return l->size;
+    return l->output_size;
 }
 size_t layer_get_input_size(Layer_t l) {
     return l->input_size;
@@ -82,7 +82,7 @@ float* layer_get_values(Layer_t l) {
             return dense->values;
         case RECURRENT:
             LayerRecurrent *RECURRENT = l->impl;
-            return RECURRENT->state;
+            return RECURRENT->readout;
         case FLATTEN:
             LayerFlatten *flatten = l->impl;
             return flatten->values;
