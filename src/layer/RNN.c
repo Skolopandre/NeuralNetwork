@@ -12,8 +12,14 @@
 #define INITIAL_HISTORY_CAPACITY 10
 
 typedef struct reservoir_ctx{
+    float forgetting_factor;
+    float regularization;
+
     float *restrict feature_buffer;
     float *restrict rls_P;
+
+    float *restrict rls_gain;
+    float *restrict rls_P_phi;
 
 }reservoir_ctx;
 
@@ -464,16 +470,26 @@ static void recurrent_forward(Layer_t layer, const float *input)
         }else{
             fprintf(stderr,"Echec dans l'allocation de memoire pour l'histoire du recurrent\n");
         }
+    }else{
+        reservoir_ctx *ctx = recurrent->ctx;
+        memcpy(ctx->feature_buffer,input,input_size * sizeof(float));
+        memcpy(ctx->feature_buffer + input_size,recurrent->state,n* sizeof(float));
     }
 
 
 //readout
 #ifdef __AVX2__
+    size_t readout_size = recurrent->readout_size;
+    size_t internal_start = input_size * readout_size;
+    for (size_t j = 0; j < readout_size; ++j) {
+        const float *input_weights = recurrent->readout_weights + j*input_size;
+        const float *weights = recurrent->readout_weights +internal_start + j*n;
+        float acc = dot_product(input_weights,input,input_size);
+        acc += dot_product(weights,recurrent->state,n);
 
-    for (size_t j = 0; j < recurrent->readout_size; ++j) {
-        const float *weights = recurrent->readout_weights + j * n;
-        recurrent->readout[j] = dot_product(weights, recurrent->state, n);
+        recurrent->readout[j] = LRELU.activation(acc);
     }
+
 #else
 
     for (size_t o = 0; o < layer->output_size; ++o) {
@@ -549,27 +565,54 @@ static RNN_ctx* create_RNN(size_t n){
 
 
 
-static reservoir_ctx* create_reservoir(size_t n){
-    reservoir_ctx* reservoir = malloc(sizeof (*reservoir));
-    if(!reservoir){
-        fprintf(stderr,"Erreur d'allocation du contexte de reservoir\n");
+static reservoir_ctx *create_reservoir_ctx(
+    size_t input_size,
+    size_t neuron_count
+) {
+    const size_t feature_count = input_size + neuron_count;
+
+    reservoir_ctx *ctx = calloc(1, sizeof(*ctx));
+    if (!ctx) {
         return NULL;
     }
 
-    reservoir->rls_P = recurrent_aligned_alloc(n*n+2,sizeof(float));
-    reservoir->feature_buffer = recurrent_aligned_alloc(n +1,sizeof(float));
-    if(!reservoir->rls_P || !reservoir->feature_buffer){
-        aligned_free(reservoir->rls_P);
-        aligned_free(reservoir->feature_buffer);
-        free(reservoir);
-        fprintf(stderr,"Erreur d'allocation du contexte de reservoir\n");
+    size_t matrix_size;
+    if (!checked_mul_size(feature_count, feature_count, &matrix_size)) {
+        free(ctx);
         return NULL;
     }
 
-    memset(reservoir->rls_P,0,(n*n+2)*sizeof(float));
-    memset(reservoir->feature_buffer,0,(n+1)*sizeof(float));
+    ctx->feature_buffer = recurrent_aligned_alloc(feature_count, sizeof(float));
+    ctx->rls_P = recurrent_aligned_alloc(matrix_size, sizeof(float));
+    ctx->rls_gain = recurrent_aligned_alloc(feature_count, sizeof(float));
+    ctx->rls_P_phi = recurrent_aligned_alloc(feature_count, sizeof(float));
 
-    return reservoir;
+    if (!ctx->feature_buffer ||
+        !ctx->rls_P ||
+        !ctx->rls_gain ||
+        !ctx->rls_P_phi) {
+        free_reservoir_ctx(&(LayerRecurrent){.ctx = ctx});
+        return NULL;
+        }
+
+    ctx->forgetting_factor = 1.0f;
+    ctx->regularization = 1.0f;
+
+    memset(ctx->feature_buffer, 0,feature_count * sizeof(float));
+    memset(ctx->rls_gain, 0,feature_count * sizeof(float));
+    memset(ctx->rls_P_phi, 0,feature_count * sizeof(float));
+
+    /*
+     * P₀ = I / regularization
+     */
+    memset(ctx->rls_P, 0, matrix_size * sizeof(float));
+    const float initial_value = 1.0f / ctx->regularization;
+
+    for (size_t i = 0; i < feature_count; ++i) {
+        ctx->rls_P[i * feature_count + i] = initial_value;
+    }
+
+    return ctx;
 }
 
 
@@ -613,7 +656,7 @@ Layer_t layer_create_recurrent(size_t input_size,
         layer->backward = NULL; //à implémenter pour apprentissage BPTT
         recurrent->free_ctx = free_RNN_ctx;
     }else{
-        recurrent->ctx = create_reservoir(n);
+        recurrent->ctx = create_reservoir_ctx(input_size,n);
         layer->backward = backward_layer_reservoir_rls;
         recurrent->free_ctx = free_reservoir_ctx;
     }
@@ -662,14 +705,13 @@ Layer_t layer_create_recurrent(size_t input_size,
         recurrent->input_weights[i] = randf_uniform(-1.0f, 1.0f);
     }
 
-
     recurrent->state = recurrent_aligned_alloc(n, sizeof(float));
     recurrent->next_state = recurrent_aligned_alloc(n, sizeof(float));
-    if (!recurrent->state ||
-        !recurrent->next_state)
-        {goto allocation_error;}
+    recurrent->readout = recurrent_aligned_alloc(readout_size, sizeof(float));
+    if (!recurrent->state || !recurrent->next_state || !recurrent->readout){goto allocation_error;}
     memset(recurrent->state, 0, n * sizeof(float));
     memset(recurrent->next_state, 0, n * sizeof(float));
+    memset(recurrent->readout, 0, readout_size * sizeof(float));
     const float rho = spectral_radius_estimate(recurrent, 50);
     if (!isfinite(rho)){goto allocation_error;}
     if (rho > 1e-12f) {

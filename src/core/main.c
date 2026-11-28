@@ -371,9 +371,9 @@ void reservoirTest() {
         1,
         TANH,
         0.1f,
-        0.6f,
+        0.01f,
         0.01f);
-    builder_add_dense(builder, 1, LRELU);
+    builder_add_dense(builder,1,LRELU);
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {
@@ -382,9 +382,9 @@ void reservoirTest() {
     }
 
     TrainingController_t controller = create_training_controller(
-        50,
-        0.0008f,
-        50,
+        5,
+        0.008f,
+        5,
         0.0003f
     );
 
@@ -395,8 +395,8 @@ void reservoirTest() {
         200,   // washout
         9800,   // train_size : nombre de couples
         2000,   // validation_size
-        0.0003f,
-        1,
+        0.003f,
+        10,
         controller
     );
     printf("Nombre d'epoch pour entrainement: %d\n",epochs);
@@ -410,8 +410,8 @@ void reservoirTest() {
     }
 
     //branchement de l'output sur l'input et forward
-    float* input = layer_get_values(network_get_layer(NN,2));
-    for(size_t i=0;i<10000;i++) {
+    float* input = layer_get_values(network_get_layer(NN,network_get_num_layers(NN)-1));
+    for(size_t i=0;i<200;i++) {
         printf("target : %f - predict : %f\n",series[i+2000],input[0]);
         predict_full(NN,input,input);
     }

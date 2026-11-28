@@ -332,7 +332,6 @@ void train_batch(
     }
 }
 
-
 int train_sequence_to_minimal_error(
     Network_t NN,
     const float *series,
@@ -346,48 +345,86 @@ int train_sequence_to_minimal_error(
 {
     if (!NN || !series || !controller || max_epoch <= 0)
         return -1;
+
     if (washout + train_size + validation_size >= series_size)
         return -1;
+
+    const float autonomous_probability = 0.6f;
 
     const size_t train_start = washout;
     const size_t validation_start = train_start + train_size;
     const size_t validation_end = validation_start + validation_size;
 
-    set_learning_rate(network_get_optimizer(NN),learning_rate);
+    const size_t num_layers = network_get_num_layers(NN);
+    if (num_layers == 0)
+        return -1;
 
-    // Réinitialisation du TrainingController.
+    Layer_t output_layer = network_get_layer(NN, num_layers - 1);
+
+    set_learning_rate(network_get_optimizer(NN), learning_rate);
+
     training_controller_reset(controller);
 
     int epoch;
+
     for (epoch = 0; epoch < max_epoch; ++epoch) {
 
         network_reset_reservoir(NN);
 
+        // Washout
         for (size_t i = 0; i < washout; ++i) {
             forward_propagation(NN, &series[i]);
         }
 
-        for (size_t i = train_start; i < validation_start; ++i) {
-            const float *input = &series[i];
-            const float *target = &series[i+1];
+        // Training
+        float predicted_input = 0.0f;
+        const float *current_input = &series[train_start];
 
-            train(NN, input, target);
+        for (size_t i = train_start; i < validation_start; ++i) {
+
+            const float *target = &series[i + 1];
+
+            train(NN, current_input, target);
+
+            const float *prediction = layer_get_values(output_layer);
+            if (!prediction)
+                return -1;
+
+            predicted_input = prediction[0];
+
+            // Choose the next input
+            if (i + 1 < validation_start) {
+
+                const float random_value =
+                    (float)rand() / ((float)RAND_MAX + 1.0f);
+
+                if (random_value < autonomous_probability) {
+                    // Use the network's own prediction
+                    current_input = &predicted_input;
+                } else {
+                    // Use the real observation
+                    current_input = &series[i + 1];
+                }
+            }
         }
 
+        // Validation (teacher forcing)
         double validation_error = 0.0;
-        Layer_t output_layer = network_get_layer(NN,network_get_num_layers(NN) - 1);
 
         for (size_t i = validation_start; i < validation_end; ++i) {
-            forward_propagation(NN, &series[i]);
-            const float *prediction = layer_get_values(output_layer);
 
-            if (!prediction){return -1;}
+            forward_propagation(NN, &series[i]);
+
+            const float *prediction = layer_get_values(output_layer);
+            if (!prediction)
+                return -1;
 
             const double error = prediction[0] - series[i + 1];
             validation_error += error * error;
         }
 
-        const float validation_loss = (float)validation_error / (float)validation_size;
+        const float validation_loss =
+            (float)(validation_error / (double)validation_size);
 
         training_controller_update(controller, validation_loss);
 
@@ -395,9 +432,10 @@ int train_sequence_to_minimal_error(
                epoch + 1, sqrtf(validation_loss));
 
         if (training_controller_should_stop(controller)) {
+            print_context(controller);
             break;
         }
     }
 
-    return epoch ;
+    return epoch;
 }
