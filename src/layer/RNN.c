@@ -305,13 +305,12 @@ static void backward_layer_reservoir_rls(
 {
     (void)input_gradient;
 
-    if (!layer || !layer->impl || !output_gradient)
-        return;
+    if (!layer || !layer->impl || !output_gradient){return;}
 
     LayerRecurrent *reservoir = layer->impl;
     reservoir_ctx* ctx = reservoir->ctx;
-    const size_t N = reservoir->neuron_count + 1; /* biais */
-    const size_t M = reservoir->readout_size;
+    const size_t N = reservoir->neuron_count + layer->input_size;
+    const size_t M = layer->output_size;
     const float lambda = 1.0f;
     float *restrict P = ctx->rls_P;
     float *restrict W = reservoir->readout_weights;
@@ -479,11 +478,11 @@ static void recurrent_forward(Layer_t layer, const float *input)
 
 //readout
 #ifdef __AVX2__
-    size_t readout_size = recurrent->readout_size;
+    size_t readout_size = layer->output_size;
     size_t internal_start = input_size * readout_size;
     for (size_t j = 0; j < readout_size; ++j) {
-        const float *input_weights = recurrent->readout_weights + j*input_size;
-        const float *weights = recurrent->readout_weights +internal_start + j*n;
+        const float *input_weights = recurrent->readout_weights + j * input_size;
+        const float *weights = recurrent->readout_weights +internal_start + j * n;
         float acc = dot_product(input_weights,input,input_size);
         acc += dot_product(weights,recurrent->state,n);
 
@@ -492,14 +491,21 @@ static void recurrent_forward(Layer_t layer, const float *input)
 
 #else
 
-    for (size_t o = 0; o < layer->output_size; ++o) {
-        const float *weights = recurrent->readout_weights + o * n;
+    size_t readout_size = layer->output_size;
+    size_t internal_start = input_size * readout_size;
+    for (size_t o = 0; o < readout_size; ++o) {
+        const float *input_weights = recurrent->readout_weights + o * input_size;
+        const float *weights = recurrent->readout_weights + internal_start + o * n;
         float acc = 0.0f;
+
+        for(size_t j=0;j<input_size;++j) {
+            acc += input_weights[j] * input[j];
+        }
 
         for (size_t i = 0; i < n; ++i)
             acc += weights[i] * recurrent->state[i];
-            recurrent->readout[o] = acc;
         }
+        recurrent->readout[o] = LRELU.activation(acc);
     }
 
 #endif
@@ -565,10 +571,7 @@ static RNN_ctx* create_RNN(size_t n){
 
 
 
-static reservoir_ctx *create_reservoir_ctx(
-    size_t input_size,
-    size_t neuron_count
-) {
+static reservoir_ctx *create_reservoir_ctx(size_t input_size,size_t neuron_count) {
     const size_t feature_count = input_size + neuron_count;
 
     reservoir_ctx *ctx = calloc(1, sizeof(*ctx));

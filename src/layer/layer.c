@@ -126,7 +126,7 @@ float* layer_get_bias(Layer_t l){
     switch(l->type) {
         case DENSE:
             LayerDense *dense = l->impl;
-        return dense->bias;
+            return dense->bias;
         case RECURRENT:
             return NULL;
         case FLATTEN:

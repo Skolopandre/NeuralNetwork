@@ -60,7 +60,6 @@ typedef struct LayerDense {
 typedef struct LayerRecurrent LayerRecurrent ;
 struct LayerRecurrent{
     size_t neuron_count;
-    size_t readout_size;
 
     size_t *restrict connexion_start;
     size_t *restrict connexion;
