@@ -68,3 +68,13 @@
 20	1119	8176449147809219	CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj	1b33cefc3ea8bb2d
 13	1153	8176449147733098	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
 1154	1329	8176449159141331	bin/NeuralNetwork.exe	370665e56312b914
+14	1001	8176450317680801	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+1002	1121	8176450327561268	bin/NeuralNetwork.exe	370665e56312b914
+14	1023	8176453282930760	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+1023	1148	8176453293035466	bin/NeuralNetwork.exe	370665e56312b914
+31	2459	8176457230255226	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+2460	3108	8176457254540657	bin/NeuralNetwork.exe	370665e56312b914
+12	987	8176467740320703	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+987	1107	8176467750066839	bin/NeuralNetwork.exe	370665e56312b914
+13	1001	8176471220745745	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+1001	1122	8176471230632651	bin/NeuralNetwork.exe	370665e56312b914

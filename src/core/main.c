@@ -367,12 +367,12 @@ void reservoirTest() {
     network_builder_t builder = builder_init(1);
     builder_add_reservoir(
         builder,
-        500,
+        1500,
         1,
         TANH,
-        0.3f,
+        0.1f,
         0.01f,
-        0.9f);
+        0.99f);
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {
@@ -410,8 +410,8 @@ void reservoirTest() {
 
     //branchement de l'output sur l'input et forward
     float* input = layer_get_values(network_get_layer(NN,network_get_num_layers(NN)-1));
-    for(size_t i=0;i<200;i++) {
-        printf("target : %f - predict : %f\n",series[i+2000],input[0]);
+    for(size_t i=0;i<2000;i++) {
+        printf("%f %f\n",series[i+2000],input[0]);
         predict_full(NN,input,input);
     }
 
