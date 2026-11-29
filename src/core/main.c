@@ -370,9 +370,9 @@ void reservoirTest() {
         500,
         1,
         TANH,
-        0.1f,
+        0.3f,
         0.01f,
-        0.01f);
+        0.9f);
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {

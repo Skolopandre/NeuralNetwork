@@ -65,3 +65,6 @@
 279	418	8176066117355089	bin/NeuralNetwork.exe	370665e56312b914
 9	275	8176066654318875	CMakeFiles/NeuralNetwork.dir/src/core/training.c.obj	822a62a780ad088c
 276	411	8176066656983976	bin/NeuralNetwork.exe	370665e56312b914
+20	1119	8176449147809219	CMakeFiles/NeuralNetwork.dir/src/layer/RNN.c.obj	1b33cefc3ea8bb2d
+13	1153	8176449147733098	CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj	507a2b264325684d
+1154	1329	8176449159141331	bin/NeuralNetwork.exe	370665e56312b914

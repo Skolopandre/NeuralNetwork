@@ -369,7 +369,7 @@ static void backward_layer_reservoir_rls(
         const float e = output_gradient[out];
         float *w = W + out * N;
         for (size_t i = 0; i < N; ++i) {
-            w[i] += k[i] * e;
+            w[i] -= k[i] * e;
         }
     }
 
@@ -388,8 +388,7 @@ static void backward_layer_reservoir_rls(
         rTP[j] = acc;
     }
 
-    const float inv_lambda =
-        1.0f / lambda;
+    const float inv_lambda = 1.0f / lambda;
 
     for (size_t i = 0; i < N; ++i) {
         for (size_t j = 0; j < N; ++j) {
