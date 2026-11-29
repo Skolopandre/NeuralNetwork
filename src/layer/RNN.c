@@ -10,6 +10,7 @@
 #include <float.h>
 
 #define INITIAL_HISTORY_CAPACITY 10
+#define SPECTRAL_RADIUS_ITERATION 50
 
 typedef struct reservoir_ctx{
     float forgetting_factor;
@@ -27,11 +28,12 @@ typedef struct RNN_ctx{
     size_t history_capacity;
     size_t history_size;
 
+    float *restrict history_input;
     float *restrict history_state;      //organisation time-major : recurrent->history_state[t * n + neuron_index]
     float *restrict history_pre_activation;
     float *restrict history_gradient;
-    float *restrict pre_activation;
 
+    float *restrict pre_activation;
 }RNN_ctx;
 
 static bool checked_add_size(size_t a, size_t b, size_t *result){
@@ -245,7 +247,7 @@ static float spectral_radius_estimate(const LayerRecurrent *recurrent,size_t ite
 }
 
 static bool recurrent_reserve_history(LayerRecurrent *layer){
-    if (!layer) return false;
+    if (!layer){return false;}
 
     RNN_ctx* recurrent = layer->ctx;
     if (recurrent->history_size < recurrent->history_capacity) {return true;}
@@ -265,6 +267,7 @@ static bool recurrent_reserve_history(LayerRecurrent *layer){
         return false;
     }
 
+    float *new_input_history = recurrent_aligned_alloc()
     float *new_state = recurrent_aligned_alloc(new_count, sizeof(float));
     float *new_pre_activation = recurrent_aligned_alloc(new_count, sizeof(float));
     float *new_gradient = recurrent_aligned_alloc(new_count, sizeof(float));
@@ -464,7 +467,7 @@ static void recurrent_forward(Layer_t layer, const float *input)
     if(layer->trainable) {
         RNN_ctx* ctx = recurrent->ctx;
         if(recurrent_reserve_history(recurrent)){
-            memcpy(&ctx->history_state[n*ctx->history_size],recurrent->state,n);
+            memcpy(&ctx->history_state[n*ctx->history_size],recurrent->state,n * sizeof(float));
             ctx->history_size++;
         }else{
             fprintf(stderr,"Echec dans l'allocation de memoire pour l'histoire du recurrent\n");
@@ -528,6 +531,7 @@ static void free_RNN_ctx(LayerRecurrent* layer){
 
     RNN_ctx* ctx = layer->ctx;
 
+    aligned_free(ctx->history_input);
     aligned_free(ctx->pre_activation);
     aligned_free(ctx->history_state);
     aligned_free(ctx->history_pre_activation);
@@ -536,7 +540,7 @@ static void free_RNN_ctx(LayerRecurrent* layer){
     free(ctx);
 }
 
-static RNN_ctx* create_RNN(size_t n){
+static RNN_ctx* create_RNN(size_t input_size,size_t n){
 
     RNN_ctx* ctx = malloc(sizeof(*ctx));
     if(!ctx){
@@ -547,6 +551,7 @@ static RNN_ctx* create_RNN(size_t n){
     ctx->history_size = 0;
     ctx->history_capacity = INITIAL_HISTORY_CAPACITY;
 
+    ctx->history_input = recurrent_aligned_alloc(input_size,INITIAL_HISTORY_CAPACITY*sizeof(float));
     ctx->pre_activation = recurrent_aligned_alloc(n, sizeof(float));
     ctx->history_state = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_pre_activation = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
@@ -653,7 +658,7 @@ Layer_t layer_create_recurrent(size_t input_size,
 
 
     if(layer->trainable){
-        recurrent->ctx = create_RNN(n);
+        recurrent->ctx = create_RNN(input_size,n);
         layer->backward = NULL; //à implémenter pour apprentissage BPTT
         recurrent->free_ctx = free_RNN_ctx;
     }else{
@@ -713,7 +718,7 @@ Layer_t layer_create_recurrent(size_t input_size,
     memset(recurrent->state, 0, n * sizeof(float));
     memset(recurrent->next_state, 0, n * sizeof(float));
     memset(recurrent->readout, 0, readout_size * sizeof(float));
-    const float rho = spectral_radius_estimate(recurrent, 50);
+    const float rho = spectral_radius_estimate(recurrent, SPECTRAL_RADIUS_ITERATION);
     if (!isfinite(rho)){goto allocation_error;}
     if (rho > 1e-12f) {
         const float scale = spectral_radius / rho;

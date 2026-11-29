@@ -18,7 +18,7 @@ static void backward_layer_dense(Layer_t layer,const float *output_gradient,floa
     if (!dense || !output_gradient || !input_gradient){return;}
 
     const size_t input_size = dense->input_size;
-    const size_t output_size = dense->size;
+    const size_t output_size = dense->output_size;
 
     const float *restrict weights = dense->weights;
     float *restrict deltas = dense->deltas;
@@ -73,7 +73,7 @@ static void forward_layer_dense(Layer_t layer,const float *input){
         dense->input_size * sizeof(float)
     );
 
-    for (size_t out = 0; out < dense->size; ++out) {
+    for (size_t out = 0; out < dense->output_size; ++out) {
         const float *w =
             dense->weights + out * dense->weight_stride;
 
@@ -114,7 +114,7 @@ Layer_t layer_create_dense(size_t size,size_t input_size,ActivationFunction act)
     layer->input_size = input_size;
     layer->output_size = size;
     dense->activation = act;
-    dense->size = size;
+    dense->output_size = size;
     dense->input_size = input_size;
 
     size_t weight_row_bytes = align32(input_size * sizeof(float));

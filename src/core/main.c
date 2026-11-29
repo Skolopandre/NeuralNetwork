@@ -368,11 +368,12 @@ void reservoirTest() {
     builder_add_reservoir(
         builder,
         1500,
-        1,
+        10,
         TANH,
+        0.2f,
         0.1f,
-        0.01f,
         0.99f);
+
     Network_t NN = init_network(builder, ADAMW);
 
     if (!NN) {
@@ -395,13 +396,66 @@ void reservoirTest() {
         9800,   // train_size : nombre de couples
         2000,   // validation_size
         0.003f,
-        10,
+        100,
         controller
     );
     printf("Nombre d'epoch pour entrainement: %d\n",epochs);
 
     printf("Testing...\n");
 
+    const size_t test_count = 50;
+    const size_t washout = 300;
+    const size_t future_sight = 50;
+
+    size_t max_start = 12000 - washout - future_sight;
+
+    for (size_t i = 0; i < test_count; ++i) {
+
+        printf("Test n°%zu\n", i);
+
+        network_reset_reservoir(NN);
+
+        size_t random_start = rand() % (max_start + 1);
+
+        // Washout
+        for (size_t j = 0; j < washout; ++j) {
+            float input = series[random_start + j];
+            forward_propagation(NN, &input);
+        }
+
+        // Initial autonomous prediction
+        Layer_t last_layer = network_get_layer(
+            NN, network_get_num_layers(NN) - 1
+        );
+
+        float prediction = layer_get_values(last_layer)[0];
+
+        float squared_error = 0.0f;
+
+        for (size_t j = 0; j < future_sight; ++j) {
+
+            float target = series[random_start + washout + j];
+
+            float error = target - prediction;
+            squared_error += error * error;
+
+            //printf("%f %f\n", target, prediction);
+
+            // Autonomous prediction
+            float next_prediction;
+            predict_full(NN, &prediction, &next_prediction);
+
+            prediction = next_prediction;
+        }
+
+        float rmse = sqrtf(squared_error / future_sight);
+
+        printf("Window RMSE: %f\n", rmse);
+    }
+
+
+
+/*
     //washout
     for (size_t i = 0; i < 2000 ; ++i) {
         float input = series[i];
@@ -414,7 +468,7 @@ void reservoirTest() {
         printf("%f %f\n",series[i+2000],input[0]);
         predict_full(NN,input,input);
     }
-
+*/
 
     free_network(NN);
     free(series);

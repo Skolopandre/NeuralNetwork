@@ -34,9 +34,17 @@
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_deps" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/.ninja_log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/core/main.c.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/convolution.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/convolution.c.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/dense.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/dense.c.obj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/layer.c.obj" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/NeuralNetwork.dir/src/layer/layer.c.obj" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/Testing/Temporary/LastTest.log" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/Testing/Temporary/LastTest.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/bin/NeuralNetwork.exe" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/bin/NeuralNetwork.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/include/layer.h" beforeDir="false" afterPath="$PROJECT_DIR$/include/layer.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/core/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/main.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/core/training.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/training.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/RNN.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/RNN.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/convolution.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/convolution.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layer/dense.c" beforeDir="false" afterPath="$PROJECT_DIR$/src/layer/dense.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -279,7 +287,7 @@
       <workItem from="1795627183070" duration="719000" />
       <workItem from="1795727962592" duration="1836000" />
       <workItem from="1795764593464" duration="1808000" />
-      <workItem from="1795941430754" duration="2973000" />
+      <workItem from="1795941430754" duration="20776000" />
     </task>
     <task id="LOCAL-00001" summary="Reservoir test MAJ">
       <option name="closed" value="true" />
@@ -353,7 +361,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795941775951</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Reservoir test MAJ">
+      <option name="closed" value="true" />
+      <created>1795944976073</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1795944976073</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -396,32 +412,32 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>358</line>
+          <line>360</line>
           <option name="timeStamp" value="268" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>359</line>
+          <line>361</line>
           <option name="timeStamp" value="269" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>345</line>
+          <line>347</line>
           <option name="timeStamp" value="270" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>346</line>
+          <line>348</line>
           <option name="timeStamp" value="271" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>348</line>
+          <line>350</line>
           <option name="timeStamp" value="272" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/src/core/training.c</url>
-          <line>349</line>
+          <line>351</line>
           <option name="timeStamp" value="273" />
         </line-breakpoint>
       </breakpoints>

@@ -11,7 +11,7 @@ typedef struct Layer Layer;
 typedef Layer *Layer_t;
 
 typedef struct LayerConv{
-    size_t size;
+    size_t output_size;
     size_t input_size;
     size_t stride;
 
@@ -37,7 +37,7 @@ typedef struct LayerConv{
 }LayerConv;
 
 typedef struct LayerDense {
-    size_t size;
+    size_t output_size;
     size_t input_size;
     size_t weight_stride;
 

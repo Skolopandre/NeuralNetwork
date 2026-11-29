@@ -6,6 +6,8 @@
 #include "layer.h"
 #include <math.h>
 
+#define AUTONOMOUS_PROB 0.6f
+
 typedef struct TrainingController {
     float *history;               // Historique des losses
     size_t window_size;              // Taille de la fenêtre glissante
@@ -349,7 +351,7 @@ int train_sequence_to_minimal_error(
     if (washout + train_size + validation_size > series_size)
         return -1;
 
-    const float autonomous_probability = 0.6f;
+    const float autonomous_probability = AUTONOMOUS_PROB;
 
     const size_t train_start = washout;
     const size_t validation_start = train_start + train_size;
