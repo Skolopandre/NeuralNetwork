@@ -51,9 +51,14 @@ Dense                   Fully connected layer   Implemented and used
 
 Flatten                 Flattens input data     Implemented and used
 
-Reservoir               Layer for Reservoir     Under development /
-Computing experiments   requires further
-validation
+Reservoir               Layer for Reservoir     Implemented and used
+
+RNN                     Recurrent Layer fully   not fully implemented
+                        trainable
+
+Convolution             Layer using spacial     TODO
+                        proximity
+
 
 Convolution             Foundation for future   To be developed and
 CNN support             validated
@@ -163,30 +168,11 @@ Available activation identifiers:
 Use the project's creation and destruction functions according to their
 memory-ownership contracts.
 
-## Testing and validation
-
-Before adding further features, the following areas should be tested
-systematically:
-
-1. Creation and destruction of every layer type.
-2. Input/output dimensions and values produced by forward propagation.
-3. Backpropagation gradients, ideally checked using finite differences.
-4. SGD and AdamW updates.
-5. DataLoader dimensions, labels, and data transformations.
-6. Predictions and evaluation on an independent test set.
-7. Allocation-error handling and memory-leak detection.
-
-Experimental results should be interpreted in the context of random
-initialization, data normalization, batch size, and training
-hyperparameters.
 
 ## Planned improvements
 
 The next development steps include:
 
-* stabilizing and testing the existing pipelines;
-* validating the Reservoir Computing layer using synthetic time
-series, such as Mackey--Glass or Lorenz data;
 * introducing a tensor representation suitable for multidimensional
 data;
 * developing and validating convolutional layers and related
