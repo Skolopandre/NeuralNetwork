@@ -534,6 +534,8 @@ static void free_reservoir_ctx(LayerRecurrent* layer){
 
     aligned_free(reservoir->rls_P);
     aligned_free(reservoir->feature_buffer);
+    aligned_free(reservoir->rls_gain);
+    aligned_free(reservoir->rls_P_phi);
 
     free(reservoir);
 }
