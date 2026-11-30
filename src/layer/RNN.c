@@ -259,27 +259,33 @@ static bool recurrent_reserve_history(LayerRecurrent *layer){
 
     size_t new_count;
     size_t old_count;
+    size_t input_new_count;
+    size_t input_old_count;
 
-    if (!checked_mul_size(new_capacity,layer->neuron_count,&new_count)){
+    if (      !checked_mul_size(new_capacity,layer->neuron_count,&new_count)
+        ||    !checled_mul_size(new_capacity,layer->input_sizen,&input_new_count){
         return false;
     }
 
-    if (!checked_mul_size(recurrent->history_size,layer->neuron_count,&old_count)){
+    if (      !checked_mul_size(recurrent->history_size,layer->neuron_count,&old_count)
+        ||    !checked_mul_size(recurrent->history_size,layer->input_size,&input_old_count){
         return false;
     }
 
-    float *new_input_history = recurrent_aligned_alloc()
+    float *new_input_history = recurrent_aligned_alloc(input_new_count,sizeof(float));
     float *new_state = recurrent_aligned_alloc(new_count, sizeof(float));
     float *new_pre_activation = recurrent_aligned_alloc(new_count, sizeof(float));
     float *new_gradient = recurrent_aligned_alloc(new_count, sizeof(float));
 
-    if (!new_state || !new_pre_activation || !new_gradient) {
+    if (!new_input_history || !new_state || !new_pre_activation || !new_gradient) {
+        aligned_free(new_input_history);
         aligned_free(new_state);
         aligned_free(new_pre_activation);
         aligned_free(new_gradient);
         return false;
     }
 
+    memset(new_input_history, 0, input_new_count * sizeof(float));
     memset(new_state, 0, new_count * sizeof(float));
     memset(new_pre_activation, 0, new_count * sizeof(float));
     memset(new_gradient, 0, new_count * sizeof(float));
@@ -289,11 +295,16 @@ static bool recurrent_reserve_history(LayerRecurrent *layer){
         memcpy(new_pre_activation, recurrent->history_pre_activation,old_count * sizeof(float));
         memcpy(new_gradient, recurrent->history_gradient,old_count * sizeof(float));
     }
+    if (input_old_count > 0) {
+        memcpy(new_input_history, recurrent->history_input, input_old_count * sizeof(float));
+    }
 
+    aligned_free(recurrent->history_input);
     aligned_free(recurrent->history_state);
     aligned_free(recurrent->history_pre_activation);
     aligned_free(recurrent->history_gradient);
 
+    recurrent->history_input = new_input_history;
     recurrent->history_state = new_state;
     recurrent->history_pre_activation = new_pre_activation;
     recurrent->history_gradient = new_gradient;
@@ -552,7 +563,7 @@ static RNN_ctx* create_RNN(size_t input_size,size_t n){
     ctx->history_size = 0;
     ctx->history_capacity = INITIAL_HISTORY_CAPACITY;
 
-    ctx->history_input = recurrent_aligned_alloc(input_size,INITIAL_HISTORY_CAPACITY*sizeof(float));
+    ctx->history_input = recurrent_aligned_alloc(input_size * INITIAL_HISTORY_CAPACITY,sizeof(float));
     ctx->pre_activation = recurrent_aligned_alloc(n, sizeof(float));
     ctx->history_state = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_pre_activation = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
