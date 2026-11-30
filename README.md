@@ -53,15 +53,11 @@ Flatten                 Flattens input data     Implemented and used
 
 Reservoir               Layer for Reservoir     Implemented and used
 
-RNN                     Recurrent Layer fully   not fully implemented
-                        trainable
+RNN                     Recurrent Layer fully trainable   not fully implemented
+                        
+                  
+Convolution             Foundation for future CNN support   To be developed and validated
 
-Convolution             Layer using spacial     TODO
-                        proximity
-
-
-Convolution             Foundation for future   To be developed and
-CNN support             validated
 ---
 
 The project currently includes the following activation functions:
