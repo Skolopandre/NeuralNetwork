@@ -144,7 +144,7 @@ MNIST images. Adapt the function names and arguments to the exact API
 available in the current project version.
 
 ``` c
-network_builder_t builder = builder_init(28 \* 28);
+network_builder_t builder = builder_init(784);  //expected input size
 
 builder_add_dense(builder, 128, LRELU);
 builder_add_dense(builder, 10, LRELU);
