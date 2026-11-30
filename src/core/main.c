@@ -10,7 +10,7 @@
 #include "math.h"
 
 
-#define FILE_WEIGHT "C:/Users/limer/CLionProjects/NeuralNetwork/data/weights.txt"
+#define FILE_WEIGHT "data/weights.txt"
 
 
 static bool mackey_glass_generate(
@@ -176,7 +176,7 @@ void benchmark() {
     time_t now = time(NULL);
     struct tm *t = localtime(&now);
 
-    FILE *f = fopen("C:/Users/limer/CLionProjects/NeuralNetwork/data/Speed_benchmark.txt","a+");
+    FILE *f = fopen("data/Speed_benchmark.txt","a+");
     fprintf(f,"Date: %d ", t->tm_year + 1900);
     fprintf(f,"%d ", t->tm_mon + 1);
     fprintf(f,"%d\n", t->tm_mday);
@@ -501,10 +501,10 @@ int main(){
             XOR();
             break;
         case 3:
-            MNIST("C:/Users/limer/CLionProjects/NeuralNetwork/data/train-images.idx3-ubyte",
-                "C:/Users/limer/CLionProjects/NeuralNetwork/data/train-labels.idx1-ubyte",
-                "C:/Users/limer/CLionProjects/NeuralNetwork/data/t10k-images.idx3-ubyte",
-                "C:/Users/limer/CLionProjects/NeuralNetwork/data/t10k-labels.idx1-ubyte");
+            MNIST("data/train-images.idx3-ubyte",
+                "data/train-labels.idx1-ubyte",
+                "data/t10k-images.idx3-ubyte",
+                "data/t10k-labels.idx1-ubyte");
             break;
         case 4 :
             reservoirTest();
