@@ -113,6 +113,7 @@ static void recurrent_destroy(Layer_t layer){
         aligned_free(recurrent->weights);
         aligned_free(recurrent->input_weights);
         aligned_free(recurrent->readout_weights);
+        aligned_free(recurrent->bias);
         aligned_free(recurrent->state);
         aligned_free(recurrent->next_state);
 
