@@ -3,26 +3,12 @@
 Before anything, this is a project as a CS student.
 and a **WIP**
 
-It became a  way to understand how to build a practical and
-user-friendly neural network framework with no external dependencies. It is also an opportunity to
-explore how neural networks work internally and how their components can
-be designed and implemented in C.
-
-The priorities are a coherent architecture, a clear and approachable
-API, and reliable numerical behavior. Further performance optimizations
-will follow once the existing components and pipelines have been
-thoroughly validated.
+User-friendly framework of Machine Learning in C11 with no external dependencies.
+Models are polymorphs in a way that the user don't have to implement learning and training.
+Pipelines are optimized through AVX and cache-friendly architecture. GPU computing not implemented yet.
 
 
-A personal project to develop a usable, user-friendly neural network
-framework in C11.
 
-The goal is to understand deep-learning and making a modular framework for defining, training, and
-evaluating neural networks, while keeping the underlying mechanisms
-understandable and accessible. The project focuses on a clear API,
-reusable components, and control over the implementation of core
-operations such as memory management, forward propagation,
-backpropagation, and parameter updates.
 
 ## Features
 
