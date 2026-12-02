@@ -27,11 +27,18 @@ typedef struct reservoir_ctx{
 typedef struct RNN_ctx{
     size_t history_capacity;
     size_t history_size;
+    size_t connection_count;
 
     float *restrict history_input;
     float *restrict history_state;      //organisation time-major : recurrent->history_state[t * n + neuron_index]
     float *restrict history_pre_activation;
+
     float *restrict history_gradient;
+
+    float *restrict gradient_weights;
+    float *restrict gradient_input_weights;
+    float *restrict gradient_readout_weights;
+    float *restrict gradient_bias;
 
     float *restrict pre_activation;
 }RNN_ctx;
@@ -113,7 +120,6 @@ static void recurrent_destroy(Layer_t layer){
         aligned_free(recurrent->weights);
         aligned_free(recurrent->input_weights);
         aligned_free(recurrent->readout_weights);
-        aligned_free(recurrent->bias);
         aligned_free(recurrent->state);
         aligned_free(recurrent->next_state);
 
@@ -262,13 +268,11 @@ static bool recurrent_reserve_history(LayerRecurrent *layer){
     size_t input_new_count;
     size_t input_old_count;
 
-    if (      !checked_mul_size(new_capacity,layer->neuron_count,&new_count)
-        ||    !checled_mul_size(new_capacity,layer->input_sizen,&input_new_count){
+    if (!checked_mul_size(new_capacity,layer->neuron_count,&new_count)){
         return false;
     }
 
-    if (      !checked_mul_size(recurrent->history_size,layer->neuron_count,&old_count)
-        ||    !checked_mul_size(recurrent->history_size,layer->input_size,&input_old_count){
+    if (!checked_mul_size(recurrent->history_size,layer->neuron_count,&old_count)){
         return false;
     }
 
@@ -414,6 +418,139 @@ static void backward_layer_reservoir_rls(
     memcpy(input_gradient,output_gradient,layer->input_size * sizeof(float));
 }
 
+void rnn_backward(
+    LayerRecurrent *layer,
+    const float *restrict output_gradient,
+    const float *restrict input_gradient
+) {
+    if (!layer || !output_gradient){return;}
+
+    LayerRecurrent* recurrent = layer_get_impl(layer);
+    if(!recurrent){return;}
+    RNN_ctx* ctx = recurrent->ctx;
+    if(!ctx){return;}
+
+    size_t input_size = layer_get_input_size(layer);
+    size_t output_size = layer_get_output_size(layer);
+    const size_t N = layer->neuron_count;
+    const size_t T = ctx->history_size;
+    const size_t F = input_size + N;
+    const float alpha = layer->leak_rate;
+
+    if (T == 0){return;}
+
+    // Reset parameter gradients
+    memset(ctx->gradient_weights, 0,ctx->connection_count * sizeof(float));
+    memset(ctx->gradient_input_weights, 0,N * input_size * sizeof(float));
+    memset(ctx->gradient_readout_weights, 0,output_size * F * sizeof(float));
+    memset(ctx->gradient_bias, 0,N * sizeof(float));
+    memset(ctx->history_gradient, 0,T * N * sizeof(float));
+
+    // Temporary buffer for activation gradients
+    float *delta = recurrent_aligned_alloc(N,sizeof(float));
+    float *gx = recurrent_aligned_alloc(N,sizeof(float));
+    memcpy(delta,ctx->pre_activation,N);
+
+    // Reverse temporal traversal
+    for (size_t t = T; t-- > 0;) {
+        const float *state = &ctx->history_state[t * N];
+        const float *previous_state = &ctx->history_state[(t - 1) * N];
+        const float *input = &ctx->history_input[t * input_size];
+        const float *pre_activation = &ctx->history_pre_activation[t * N];
+        const float *dy = &output_gradient[t * output_size];
+        memcpy(gx,&ctx->history_gradient[t*N],N);
+
+        /*
+         * 1. Gradient from readout to recurrent state.
+         *
+         * Only the state portion of readout_weights
+         * contributes to the temporal gradient.
+         */
+        for (size_t i = 0; i < N; ++i) {
+            float gradient = 0.0f;
+            for (size_t o = 0; o < output_size; ++o) {
+                gradient +=layer->readout_weights[o * F + input_size + i] * dy[o];
+            }
+            gx[i] += gradient;
+        }
+
+        /*
+         * 2. Readout parameter gradients.
+         *
+         * readout_weights = [input | state]
+         */
+        for (size_t o = 0; o < output_size; ++o) {
+            // Input contribution
+            for (size_t i = 0; i < input_size; ++i) {
+                ctx->gradient_readout_weights[o * input_size + i] += dy[o] * input[i];
+            }
+            // Recurrent state contribution
+            for (size_t i = 0; i < N; ++i) {
+                ctx->gradient_readout_weights[o * F + input_size + i] += dy[o] * state[i];
+            }
+        }
+
+        /*
+         * 3. Activation gradient.
+         *
+         * delta = alpha * gx * f'(a)
+         */
+        for (size_t i = 0; i < N; ++i) {
+            delta[i] = alpha * gx[i] * layer->activation.derivative(pre_activation[i]);
+        }
+        /*
+         * 4. Input weights and recurrent bias gradients.
+         */
+        for (size_t i = 0; i < N; ++i) {
+            ctx->gradient_bias[i] += delta[i];
+            for (size_t j = 0; j < input_size; ++j) {
+                ctx->gradient_input_weights[i * input_size + j] += delta[i] * input[j];
+            }
+        }
+
+        /*
+         * 5. Sparse recurrent weight gradients.
+         *
+         * Each connection k:
+         * source      = connexion[k]
+         * destination = i
+         */
+        for (size_t i = 0; i < N; ++i) {
+            for (size_t k = layer->connexion_start[i];
+                 k < layer->connexion_start[i + 1]; ++k) {
+                const size_t j = layer->connexion[k];
+                ctx->gradient_weights[k] += delta[i] * previous_state[j];
+            }
+        }
+
+        /*
+         * 6. Propagate gradient to previous timestep.
+         *
+         * gx_previous[j] =
+         *     (1-alpha) * gx[j]
+         *     + sum_i(Wrec[i,j] * delta[i])
+         */
+        if (t > 0) {
+
+            float *previous_gradient = &ctx->history_gradient[(t - 1) * N];
+
+            // Direct contribution from the leaky connection
+            for (size_t j = 0; j < N; ++j) {
+                previous_gradient[j] += (1.0f - alpha) * gx[j];
+            }
+
+            // Sparse recurrent contribution
+            for (size_t i = 0; i < N; ++i) {
+                for (size_t k = layer->connexion_start[i];k < layer->connexion_start[i + 1]; ++k) {
+                    const size_t j = layer->connexion[k];
+                    previous_gradient[j] += layer->weights[k] * delta[i];
+                }
+            }
+        }
+    aligned_free(delta);
+    aligned_free(gx);
+    }
+}
 
 
 static void recurrent_forward(Layer_t layer, const float *input)
@@ -550,11 +687,15 @@ static void free_RNN_ctx(LayerRecurrent* layer){
     aligned_free(ctx->history_state);
     aligned_free(ctx->history_pre_activation);
     aligned_free(ctx->history_gradient);
+    aligned_free(ctx->gradient_weights);
+    aligned_free(ctx->gradient_input_weights);
+    aligned_free(ctx->gradient_readout_weights);
+    aligned_free(ctx->gradient_bias);
 
     free(ctx);
 }
 
-static RNN_ctx* create_RNN(size_t input_size,size_t n){
+static RNN_ctx* create_RNN(size_t input_size,size_t n,size_t connection_count,size_t readout_size,size_t input_weight_count){
 
     RNN_ctx* ctx = malloc(sizeof(*ctx));
     if(!ctx){
@@ -564,25 +705,49 @@ static RNN_ctx* create_RNN(size_t input_size,size_t n){
 
     ctx->history_size = 0;
     ctx->history_capacity = INITIAL_HISTORY_CAPACITY;
+    ctx->connection_count = connection_count;
 
-    ctx->history_input = recurrent_aligned_alloc(input_size * INITIAL_HISTORY_CAPACITY,sizeof(float));
+    ctx->history_input = recurrent_aligned_alloc(input_size*INITIAL_HISTORY_CAPACITY,sizeof(float));
     ctx->pre_activation = recurrent_aligned_alloc(n, sizeof(float));
     ctx->history_state = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_pre_activation = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
     ctx->history_gradient = recurrent_aligned_alloc(n*INITIAL_HISTORY_CAPACITY, sizeof(float));
-    if(!ctx->pre_activation || !ctx->history_state || !ctx->history_pre_activation || !ctx->history_gradient){
-        aligned_free(ctx->pre_activation);
-        aligned_free(ctx->history_state);
-        aligned_free(ctx->history_pre_activation);
-        aligned_free(ctx->history_gradient);
-        free(ctx);
-        return NULL;
+    ctx->gradient_weights = recurrent_aligned_alloc(connection_count,sizeof(float));
+    ctx->gradient_input_weights = recurrent_aligned_alloc(input_weight_count,sizeof(float));
+    ctx->gradient_readout_weights = recurrent_aligned_alloc(readout_size*(n+input_size),sizeof(float));
+    ctx->gradient_bias = recurrent_aligned_alloc(n, sizeof(float));
+    if( !ctx->pre_activation ||
+        !ctx->history_state ||
+        !ctx->history_pre_activation ||
+        !ctx->history_gradient ||
+        !ctx->history_input ||
+        !ctx->gradient_weights ||
+        !ctx->gradient_input_weights ||
+        !ctx->gradient_readout_weights ||
+        !ctx->gradient_bias){
+            aligned_free(ctx->pre_activation);
+            aligned_free(ctx->history_state);
+            aligned_free(ctx->history_pre_activation);
+            aligned_free(ctx->history_gradient);
+            aligned_free(ctx->history_input);
+            aligned_free(ctx->gradient_weights);
+            aligned_free(ctx->gradient_input_weights);
+            aligned_free(ctx->gradient_readout_weights);
+            aligned_free(ctx->gradient_bias);
+
+            free(ctx);
+            return NULL;
     }
 
     memset(ctx->pre_activation, 0, n * sizeof(float));
     memset(ctx->history_state, 0, n *INITIAL_HISTORY_CAPACITY* sizeof(float));
     memset(ctx->history_pre_activation, 0, n *INITIAL_HISTORY_CAPACITY* sizeof(float));
+    memset(ctx->history_input, 0, input_size*INITIAL_HISTORY_CAPACITY* sizeof(float));
     memset(ctx->history_gradient, 0, n *INITIAL_HISTORY_CAPACITY* sizeof(float));
+    memset(ctx->gradient_weights, 0, connection_count* sizeof(float));
+    memset(ctx->gradient_bias, 0, n * sizeof(float));
+    memset(ctx->gradient_input_weights, 0, input_weight_count* sizeof(float));
+    memset(ctx->gradient_readout_weights, 0, readout_size*(n+input_size)* sizeof(float));
 
     return ctx;
 }
@@ -670,19 +835,6 @@ Layer_t layer_create_recurrent(size_t input_size,
     layer->forward = recurrent_forward;
     layer->update = NULL;
 
-
-    if(layer->trainable){
-        recurrent->ctx = create_RNN(input_size,n);
-        layer->backward = NULL; //à implémenter pour apprentissage BPTT
-        recurrent->free_ctx = free_RNN_ctx;
-    }else{
-        recurrent->ctx = create_reservoir_ctx(input_size,n);
-        layer->backward = backward_layer_reservoir_rls;
-        recurrent->free_ctx = free_reservoir_ctx;
-    }
-    if(!recurrent->ctx){goto allocation_error;}
-
-
     recurrent->connexion_start = recurrent_aligned_alloc(n + 1, sizeof(size_t));
     if (!recurrent->connexion_start){goto allocation_error;}
 
@@ -740,6 +892,19 @@ Layer_t layer_create_recurrent(size_t input_size,
             recurrent->weights[i] *= scale;
         }
     }
+
+    if(layer->trainable){
+        recurrent->ctx = create_RNN(input_size,n,connection_count,readout_size,input_weight_count);
+        if(!recurrent->ctx){goto allocation_error;}
+        layer->backward = rnn_backward;
+        recurrent->free_ctx = free_RNN_ctx;
+    }else{
+        recurrent->ctx = create_reservoir_ctx(input_size,n);
+        if(!recurrent->ctx){goto allocation_error;}
+        layer->backward = backward_layer_reservoir_rls;
+        recurrent->free_ctx = free_reservoir_ctx;
+    }
+    if(!recurrent->ctx){goto allocation_error;}
 
     return layer;
 
