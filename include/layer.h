@@ -146,4 +146,5 @@ float* layer_get_moment_bias(Layer_t l);
 float* layer_get_variance(Layer_t l);
 float* layer_get_variance_bias(Layer_t l);
 size_t layer_get_weight_stride(Layer_t l);
+void* layer_get_impl(Layer_t l);
 #endif
