@@ -33,7 +33,6 @@ static bool mackey_glass_generate(
         return false;
         }
 
-    // The delay must correspond to an integer number of samples.
     double delay_samples = tau / dt;
     double rounded_delay = round(delay_samples);
 
@@ -49,24 +48,13 @@ static bool mackey_glass_generate(
     output[0] = (float)initial_value;
 
     for (size_t i = 0; i + 1 < count; ++i) {
-
-        // Retrieve the delayed value.
-        // Before the delay has elapsed, use the initial history.
         double delayed_value = initial_value;
 
-        if (i >= delay) {
-            delayed_value = output[i - delay];
-        }
+        if (i >= delay) {delayed_value = output[i - delay];}
 
         double current_value = output[i];
 
-        // Mackey-Glass differential equation.
-        double derivative =
-            beta * delayed_value /
-            (1.0 + pow(delayed_value, n))
-            - gamma * current_value;
-
-        // Explicit Euler integration.
+        double derivative = beta * delayed_value / (1.0 + pow(delayed_value, n)) - gamma * current_value;
         double next_value = current_value + dt * derivative;
 
         if (!isfinite(next_value) ||
