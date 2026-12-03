@@ -6,7 +6,6 @@ typedef struct {
     float (*derivative)(float);
 } ActivationFunction;
 
-/* Prototypes des fonctions */
 float relu_activation(float x);
 float relu_derivative(float x);
 
