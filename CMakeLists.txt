@@ -26,6 +26,8 @@ add_executable(NeuralNetwork
         src/layer/dense.c
         src/layer/flatten.c
         src/activationFunction/softplus.c
+        src/tests/tests.c
+        include/tests.h
 
 )
 
