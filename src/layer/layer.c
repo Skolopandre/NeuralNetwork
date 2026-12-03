@@ -197,7 +197,7 @@ size_t layer_get_weight_stride(Layer_t l){
     switch(l->type) {
         case DENSE:
             LayerDense *dense = l->impl;
-        return dense->weight_stride;
+            return dense->weight_stride;
         case RECURRENT:
             return NULL;
         case FLATTEN:
@@ -205,5 +205,22 @@ size_t layer_get_weight_stride(Layer_t l){
         case CONV:
             LayerConv *conv = l->impl;
         return conv->stride;
+    }
+}
+
+void* layer_get_impl(Layer_t l) {
+    switch(l->type) {
+        case DENSE:
+            LayerDense *dense = l->impl;
+        return dense;
+        case RECURRENT:
+            LayerRecurrent *RECURRENT = l->impl;
+        return RECURRENT;
+        case FLATTEN:
+            LayerFlatten *flatten = l->impl;
+        return flatten;
+        case CONV:
+            LayerConv *conv = l->impl;
+        return conv;
     }
 }
