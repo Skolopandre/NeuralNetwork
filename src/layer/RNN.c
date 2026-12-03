@@ -419,7 +419,7 @@ static void backward_layer_reservoir_rls(
 }
 
 void rnn_backward(
-    LayerRecurrent *layer,
+    Layer *layer,
     const float *restrict output_gradient,
     const float *restrict input_gradient
 ) {
@@ -432,10 +432,10 @@ void rnn_backward(
 
     size_t input_size = layer_get_input_size(layer);
     size_t output_size = layer_get_output_size(layer);
-    const size_t N = layer->neuron_count;
+    const size_t N = recurrent->neuron_count;
     const size_t T = ctx->history_size;
     const size_t F = input_size + N;
-    const float alpha = layer->leak_rate;
+    const float alpha = recurrent->leak_rate;
 
     if (T == 0){return;}
 
@@ -469,7 +469,7 @@ void rnn_backward(
         for (size_t i = 0; i < N; ++i) {
             float gradient = 0.0f;
             for (size_t o = 0; o < output_size; ++o) {
-                gradient +=layer->readout_weights[o * F + input_size + i] * dy[o];
+                gradient +=recurrent->readout_weights[o * F + input_size + i] * dy[o];
             }
             gx[i] += gradient;
         }
@@ -484,9 +484,10 @@ void rnn_backward(
             for (size_t i = 0; i < input_size; ++i) {
                 ctx->gradient_readout_weights[o * input_size + i] += dy[o] * input[i];
             }
+            size_t recurrent_start = input_size * output_size;
             // Recurrent state contribution
             for (size_t i = 0; i < N; ++i) {
-                ctx->gradient_readout_weights[o * F + input_size + i] += dy[o] * state[i];
+                ctx->gradient_readout_weights[recurrent_start + o*N + i] += dy[o] * state[i];
             }
         }
 
@@ -496,7 +497,7 @@ void rnn_backward(
          * delta = alpha * gx * f'(a)
          */
         for (size_t i = 0; i < N; ++i) {
-            delta[i] = alpha * gx[i] * layer->activation.derivative(pre_activation[i]);
+            delta[i] = alpha * gx[i] * recurrent->activation.derivative(pre_activation[i]);
         }
         /*
          * 4. Input weights and recurrent bias gradients.
@@ -516,9 +517,9 @@ void rnn_backward(
          * destination = i
          */
         for (size_t i = 0; i < N; ++i) {
-            for (size_t k = layer->connexion_start[i];
-                 k < layer->connexion_start[i + 1]; ++k) {
-                const size_t j = layer->connexion[k];
+            for (size_t k = recurrent->connexion_start[i];
+                 k < recurrent->connexion_start[i + 1]; ++k) {
+                const size_t j = recurrent->connexion[k];
                 ctx->gradient_weights[k] += delta[i] * previous_state[j];
             }
         }
@@ -541,9 +542,9 @@ void rnn_backward(
 
             // Sparse recurrent contribution
             for (size_t i = 0; i < N; ++i) {
-                for (size_t k = layer->connexion_start[i];k < layer->connexion_start[i + 1]; ++k) {
-                    const size_t j = layer->connexion[k];
-                    previous_gradient[j] += layer->weights[k] * delta[i];
+                for (size_t k = recurrent->connexion_start[i];k < recurrent->connexion_start[i + 1]; ++k) {
+                    const size_t j = recurrent->connexion[k];
+                    previous_gradient[j] += recurrent->weights[k] * delta[i];
                 }
             }
         }
