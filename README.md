@@ -1,165 +1,202 @@
 # NeuralNetwork
 
-Before anything, this is a project as a CS student.
-and a **WIP**
+A modular neural network framework written from scratch in **C11**.
 
-User-friendly framework of Machine Learning in C11 with no external dependencies.
-Models are polymorphs in a way that the user don't have to implement learning and training.
-Pipelines are optimized through AVX and cache-friendly architecture. GPU computing not implemented yet.
+This project explores the design and implementation of neural networks in C, with a focus on modular architecture, memory management, and CPU performance.
 
+The goal is to provide a framework where networks can be assembled from reusable layers, while the framework handles forward propagation, backpropagation, training, and parameter optimization.
 
-
+> **Work in progress:** This is a personal project under active development. Some components are experimental and may not yet be stable.
 
 ## Features
 
-### General architecture
+### Network architecture
 
-Networks are built by assembling layers with a `network_builder`. The
-builder prepares the layers and transfers ownership to the network when
-it is initialized.
+Networks are built sequentially using a `network_builder`.
 
-Layers share a common interface and provide implementation-specific
-operations, including:
+Layers share a common interface while keeping their implementation-specific data and operations separate. The generic layer interface provides callbacks for:
 
-* forward propagation;
-* backpropagation;
-* resource destruction.
+- Forward propagation
+- Backpropagation
+- Parameter updates
+- Resource destruction
 
-### Layers and components
+### Implemented components
 
-\---
+| Component | Description | Status |
+|---|---|---|
+| Dense | Fully connected layer | Implemented |
+| Flatten | Flattens layer output | Implemented |
+| Reservoir | Recurrent reservoir with trainable readout | Experimental |
+| Fully trainable RNN | Recurrent layer trained through backpropagation | Experimental |
+| Convolution | Initial convolution layer implementation | Under development |
 
-Component               Purpose                 Status
+### Activation functions
 
-\---
+The project currently provides:
 
-**Dense**                   Fully connected layer.   Implemented and used
+- `RELU`
+- `LRELU` — Leaky ReLU
+- `TANH`
+- `LINEAR`
+- `SOFTPLUS`
 
-**Flatten**                 Flattens input data.     Implemented and used
-
-**Reservoir**               Reservoir Layer with only readout trainable.     Implemented and used
-
-**RNN**                     Recurrent Layer fully trainable.   Implemented, tests ongoing
-                        
-                  
-**Convolution**             Foundation for future CNN support.   To be developed and validated
-
----
-
-The project currently includes the following activation functions:
-
-* `RELU`
-* `LRELU` (Leaky ReLU)
-* `TANH`
-* `LINEAR`
-* `SOFTPLUS`
-
-In the current API, an activation function can be associated directly
-with a Dense layer. A more explicit separation between affine
-transformations and activation layers may be considered in a future API
-revision.
+Activation functions can be associated with supported layers.
 
 ### Optimizers
 
-The project includes multiple parameter-update algorithms:
+Two optimization algorithms are currently available:
 
-* `SGD` --- Stochastic Gradient Descent
-* `ADAMW` --- AdamW
+- `SGD` — Stochastic Gradient Descent
+- `ADAMW` — Adam with decoupled weight decay
 
-Optimizers are kept separate from layer implementations to make them
-easier to maintain and extend.
+Optimizers are implemented separately from layer-specific logic.
 
-### Data loading and training
+### Training and data loading
 
-The `DataLoader` module can load datasets such as MNIST in IDX format
-and prepare inputs and labels for training and evaluation.
+The training module provides:
 
-The training pipeline handles forward propagation, backpropagation, and
-parameter updates. The project also provides prediction and evaluation
-functions.
+- Forward and backward propagation
+- Dataset-based training
+- Batch training
+- Training controllers with stopping criteria
+- Prediction and evaluation functions
+- Sequential training experiments for recurrent networks
 
+The DataLoader supports datasets stored in the MNIST IDX format.
+
+### Performance
+
+The project explores CPU-level optimizations, including:
+
+- Aligned memory allocation
+- Cache-conscious data organization
+- Compiler optimizations
+- AVX2 vectorization when supported by the target CPU and compiler
+
+GPU computing is not implemented.
 
 ## Project structure
 
-``` text
+```text
 .
-├── data/                   # Datasets and test files
-├── include/                # Public headers
+├── data/                       # Datasets and benchmark data
+├── include/                    # Header files
 └── src/
-    ├── core/               # Network, builder, and training
-    ├── optimizer/          # Optimizers
-    ├── activationFunction/  # Activation functions
-    ├── Dataloader/         # Data loading and preparation
-    └── layer/              # Layer implementations
+    ├── core/                   # Network, builder and training logic
+    ├── layer/                  # Layer implementations
+    ├── optimizer/              # SGD and AdamW
+    ├── activationFunction/     # Activation functions
+    ├── Dataloader/             # Dataset loading and preparation
+    └── tests/                  # Experiments and examples
 ```
-
-File names and the exact directory structure may evolve as the project
-develops.
 
 ## Building
 
-The project uses CMake and the **C11** standard.
+### Requirements
 
-Example configuration with GCC or Clang:
+- Windows
+- CMake **3.29 or newer**
+- GCC (MinGW-w64) or a compatible GCC-based toolchain
+- A C11-compatible compiler
 
-``` bash
-cmake -S . -B build -DCMAKE\_BUILD\_TYPE=Release
-cmake --build build --config Release
+The current build configuration uses GCC/Clang-style compiler options (`-O3` and `-march=native`). MSVC is not supported by the current CMake configuration.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Skolopandre/NeuralNetwork.git
+cd NeuralNetwork
 ```
 
-The current CMake configuration also enables `-O3` and `-march=native`
-for compatible compilers. `-march=native` generates code optimized for
-the machine used to compile the project, so the resulting binary may not
-run on older or different processors.
+### 2. Configure the project
 
-Dataset files are copied to the output directory specified by the CMake
-configuration. If a data file cannot be found at runtime, check the
-program's working directory.
+Using MinGW Makefiles:
 
-## Example: building an MLP
+```bash
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+```
 
-main.c in /core shows some examples of building networks 
+Make sure that both CMake and MinGW's `gcc` are available in your system `PATH`.
 
-The builder API makes it possible to describe a network by adding layers
-sequentially. The following example illustrates an MLP for flattened
-MNIST images. Adapt the function names and arguments to the exact API
-available in the current project version.
+### 3. Compile
 
-``` c
-network_builder_t builder = builder_init(784);  //expected input size for MNIST
+```bash
+cmake --build build --parallel
+```
+
+The executable is generated at:
+
+```text
+build/bin/NeuralNetwork.exe
+```
+
+### 4. Run
+
+The program expects its data files relative to the current working directory.
+
+CMake automatically copies the `data` directory into `build/bin`, so run the executable from that directory:
+
+```powershell
+Push-Location .\build\bin
+.\NeuralNetwork.exe
+Pop-Location
+```
+
+## Running the examples
+
+When launched, the program displays an interactive menu:
+
+| Option | Example | Description |
+|---|---|---|
+| 1 | Speed benchmark | Benchmarks a dense neural network |
+| 2 | XOR | Trains a small MLP on the XOR problem |
+| 3 | MNIST | Trains and evaluates a dense network on MNIST |
+| 4 | Reservoir | Experiments with reservoir computing on Mackey–Glass time series |
+| 5 | Recurrent RNN | Experiments with a fully trainable recurrent network |
+
+**Note:** The fully trainable RNN is still experimental and may encounter runtime errors. The reservoir implementation is also experimental, although it can be used for the included time-series experiment.
+
+## Example: building a network
+
+The following example illustrates the builder API used by the project:
+
+```c
+network_builder_t builder = builder_init(784);
 
 builder_add_dense(builder, 128, LRELU);
 builder_add_dense(builder, 10, LRELU);
 
 Network_t network = init_network(builder, ADAMW);
+
+builder_destroy(builder);
+
+/* Use the network for training or prediction. */
+
+free_network(network);
 ```
 
-Available optimizer identifiers:
+This example creates a multilayer perceptron with:
 
-* `SGD`
-* `ADAMW`
+- 784 input values (flattened 28 × 28 images)
+- One hidden layer with 128 neurons
+- An output layer with 10 neurons
+- Leaky ReLU activations
+- AdamW optimization
 
-Available activation identifiers:
+The builder transfers the constructed layers to the network during initialization. The builder can then be destroyed independently.
 
-* `RELU`
-* `LRELU`
-* `TANH`
-* `LINEAR`
-* `SOFTPLUS`
+## Current development goals
 
-Use the project's creation and destruction functions according to their
-memory-ownership contracts.
+The project is actively evolving. Current areas of development include:
 
+- Improving recurrent network training and validation
+- Further developing and validating convolutional layers
+- Introducing a tensor representation for multidimensional data
+- Improving batch training and gradient accumulation
+- Exploring additional CPU optimizations
+- Investigating a possible GPU backend in the future
 
-## Planned improvements
+---
 
-The next development steps include:
-
-* introducing a tensor representation suitable for multidimensional
-data;
-* developing and validating convolutional layers and related
-operations;
-* investigating a GPU computing backend at a later stage.
-
-
-
+This project is primarily an exploration of neural network implementation and software architecture in C. The emphasis is on understanding and implementing the underlying mechanisms rather than relying on an existing machine learning library.
