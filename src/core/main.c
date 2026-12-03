@@ -33,6 +33,7 @@ static bool mackey_glass_generate(
         return false;
         }
 
+    // The delay must correspond to an integer number of samples.
     double delay_samples = tau / dt;
     double rounded_delay = round(delay_samples);
 
@@ -48,13 +49,24 @@ static bool mackey_glass_generate(
     output[0] = (float)initial_value;
 
     for (size_t i = 0; i + 1 < count; ++i) {
+
+        // Retrieve the delayed value.
+        // Before the delay has elapsed, use the initial history.
         double delayed_value = initial_value;
 
-        if (i >= delay) {delayed_value = output[i - delay];}
+        if (i >= delay) {
+            delayed_value = output[i - delay];
+        }
 
         double current_value = output[i];
 
-        double derivative = beta * delayed_value / (1.0 + pow(delayed_value, n)) - gamma * current_value;
+        // Mackey-Glass differential equation.
+        double derivative =
+            beta * delayed_value /
+            (1.0 + pow(delayed_value, n))
+            - gamma * current_value;
+
+        // Explicit Euler integration.
         double next_value = current_value + dt * derivative;
 
         if (!isfinite(next_value) ||
@@ -137,28 +149,7 @@ void benchmark() {
 
     printf("\nTemps total : %f s\n", time_spent);
     printf("Temps / epoch : %f ms\n",time_spent / 1000 * 1000);
-    printf("\nQuelques predictions :\n");
-    for(int i = 0; i < 5; i++){
 
-        int true_class = 0;
-        float best = -999999.0f;
-        for(int c = 0; c < 10; c++){
-            float sum = 0;
-            int start = c * (128 / 10);
-            for(int j = 0; j < 128 / 10; j++){
-                sum += inputs[i][start+j];
-            }
-            if(sum > best){
-                best = sum;
-                true_class = c;
-            }
-        }
-
-        int pred = predict(NN);
-        printf("Reel : %d | Predit : %d\n", true_class, pred);
-    }
-
-    save_weights(NN,FILE_WEIGHT);
     free_network(NN);
 
     time_t now = time(NULL);
@@ -356,10 +347,10 @@ void reservoirTest() {
     builder_add_reservoir(
         builder,
         1500,
-        10,
+        1,
         TANH,
         0.2f,
-        0.1f,
+        0.01f,
         0.99f);
 
     Network_t NN = init_network(builder, ADAMW);
@@ -463,6 +454,135 @@ void reservoirTest() {
 
 }
 
+recurrentTest() {
+        float *series = malloc(2000 * sizeof(float));
+
+    if (!series) {return;}
+
+    if (!mackey_glass_generate(
+            series,
+            2000,
+            0.1,
+            0.2,
+            0.1,
+            10.0,
+            17.0,
+            1.2)) {
+
+        free(series);
+        return ;
+            }
+
+    network_builder_t builder = builder_init(1);
+    builder_add_recurrent(
+        builder,
+        250,
+        1,
+        TANH,
+        0.2f,
+        0.1f,
+        0.99f);
+
+    Network_t NN = init_network(builder, ADAMW);
+
+    if (!NN) {
+        free(series);
+        return ;
+    }
+
+    TrainingController_t controller = create_training_controller(
+        5,
+        0.008f,
+        5,
+        0.0003f
+    );
+
+    int epochs = train_sequence_to_minimal_error(
+        NN,
+        series,
+        2000,
+        200,   // washout
+        1500,   // train_size : nombre de couples
+        300,   // validation_size
+        0.003f,
+        100,
+        controller
+    );
+    printf("Nombre d'epoch pour entrainement: %d\n",epochs);
+
+    printf("Testing...\n");
+
+    const size_t test_count = 50;
+    const size_t washout = 300;
+    const size_t future_sight = 50;
+
+    size_t max_start = 2000 - washout - future_sight;
+
+    for (size_t i = 0; i < test_count; ++i) {
+
+        printf("Test n°%zu\n", i);
+
+        network_reset_reservoir(NN);
+
+        size_t random_start = rand() % (max_start + 1);
+
+        // Washout
+        for (size_t j = 0; j < washout; ++j) {
+            float input = series[random_start + j];
+            forward_propagation(NN, &input);
+        }
+
+        // Initial autonomous prediction
+        Layer_t last_layer = network_get_layer(
+            NN, network_get_num_layers(NN) - 1
+        );
+
+        float prediction = layer_get_values(last_layer)[0];
+
+        float squared_error = 0.0f;
+
+        for (size_t j = 0; j < future_sight; ++j) {
+
+            float target = series[random_start + washout + j];
+
+            float error = target - prediction;
+            squared_error += error * error;
+
+            //printf("%f %f\n", target, prediction);
+
+            // Autonomous prediction
+            float next_prediction;
+            predict_full(NN, &prediction, &next_prediction);
+
+            prediction = next_prediction;
+        }
+
+        float rmse = sqrtf(squared_error / future_sight);
+
+        printf("Window RMSE: %f\n", rmse);
+    }
+
+
+
+/*
+    //washout
+    for (size_t i = 0; i < 2000 ; ++i) {
+        float input = series[i];
+        forward_propagation(NN, &input);
+    }
+
+    //branchement de l'output sur l'input et forward
+    float* input = layer_get_values(network_get_layer(NN,network_get_num_layers(NN)-1));
+    for(size_t i=0;i<2000;i++) {
+        printf("%f %f\n",series[i+2000],input[0]);
+        predict_full(NN,input,input);
+    }
+*/
+
+    free_network(NN);
+    free(series);
+}
+
 int main(){
     SetConsoleOutputCP(CP_UTF8);
 #ifdef __AVX2__
@@ -479,7 +599,8 @@ int main(){
            "(1) - benchmark speed\n"
            "(2) - Tester XOR\n"
            "(3) - MNIST\n"
-           "(4) - test reservoir\n");
+           "(4) - test reservoir\n"
+           "(5) - test recurrent fully-trainable\n");
     scanf("%d",&choix);
     switch(choix) {
         case 1:
@@ -496,6 +617,9 @@ int main(){
             break;
         case 4 :
             reservoirTest();
+            break;
+        case 5 :
+            recurrentTest();
             break;
     }
 
