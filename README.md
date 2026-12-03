@@ -33,16 +33,16 @@ Component               Purpose                 Status
 
 \---
 
-Dense                   Fully connected layer   Implemented and used
+**Dense**                   Fully connected layer   Implemented and used
 
-Flatten                 Flattens input data     Implemented and used
+**Flatten**                 Flattens input data     Implemented and used
 
-Reservoir               Layer for Reservoir     Implemented and used
+**Reservoir**               Layer for Reservoir     Implemented and used
 
-RNN                     Recurrent Layer fully trainable   not fully implemented
+**RNN**                     Recurrent Layer fully trainable   not fully implemented
                         
                   
-Convolution             Foundation for future CNN support   To be developed and validated
+**Convolution**             Foundation for future CNN support   To be developed and validated
 
 ---
 
