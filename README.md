@@ -27,7 +27,7 @@ Layers share a common interface while keeping their implementation-specific data
 |---|---|---|
 | Dense | Fully connected layer | Implemented |
 | Flatten | Flattens layer output | Implemented |
-| Reservoir | Recurrent reservoir with trainable readout | Experimental |
+| Reservoir | Recurrent reservoir with trainable readout | Implemented. Need further doc for easy use |
 | Fully trainable RNN | Recurrent layer trained through backpropagation | Experimental |
 | Convolution | Initial convolution layer implementation | Under development |
 
