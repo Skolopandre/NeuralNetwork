@@ -25,6 +25,13 @@ void builder_add_reservoir(network_builder_t builder,
     float leak_rate,
     float average_density,
     float spectral_radius);
+void builder_add_recurrent(network_builder_t builder,
+    size_t size,
+    size_t readout_size,
+    ActivationFunction act,
+    float leak_rate,
+    float average_density,
+    float spectral_radius);
 
 
 #endif //NETWORK_BUILDER_H
