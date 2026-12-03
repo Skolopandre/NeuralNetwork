@@ -37,7 +37,7 @@ Component               Purpose                 Status
 
 **Flatten**                 Flattens input data.     Implemented and used
 
-**Reservoir**               Layer for Reservoir.     Implemented and used
+**Reservoir**               Reservoir Layer with only readout trainable.     Implemented and used
 
 **RNN**                     Recurrent Layer fully trainable.   Implemented, tests ongoing
                         
