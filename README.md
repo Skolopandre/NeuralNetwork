@@ -5,6 +5,7 @@ A modular neural network framework written from scratch in **C11**.
 This project explores the design and implementation of neural networks in C, with a focus on modular architecture, memory management, and CPU performance.
 
 The goal is to provide a framework where networks can be assembled from reusable layers, while the framework handles forward propagation, backpropagation, training, and parameter optimization.
+Here is a light version on an online compiler to show what it does : [https://www.onlinegdb.com/edit/NdFy7Yo91]
 
 > **Work in progress:** This is a personal project under active development. Some components are experimental and may not yet be stable.
 
